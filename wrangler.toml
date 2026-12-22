@@ -1,0 +1,12 @@
+name = "kbt-avinyathon-2027"
+pages_build_output_dir = "./dist"
+compatibility_date = "2026-02-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "avinyathon-2027"
+database_id = "96684e5d-a87f-4454-b88b-e97f76f490cb"
+
+[[kv_namespaces]]
+binding = "FILES"
+id = "09b191ad9bff439e81c0da6f86f84ad8"

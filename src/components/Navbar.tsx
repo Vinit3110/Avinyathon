@@ -1,0 +1,147 @@
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { Menu, X } from "lucide-react";
+import { useState, useEffect } from "react";
+
+const Navbar = () => {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [isOpen, setIsOpen] = useState(false);
+
+  const navItems = [
+    { name: "Home", path: "/" },
+    { name: "Why Participate", path: "/#why-participate" },
+    { name: "Process", path: "/#process" },
+    { name: "Sponsorship", path: "/#sponsorship" },
+    { name: "Rules", path: "/rules" },
+    { name: "Contact Us", path: "/contact" },
+  ];
+
+  const isActive = (path: string) => {
+    if (path === "/") return location.pathname === "/" && !location.hash;
+    if (path.includes("#")) {
+      return location.pathname === "/" && location.hash === path.replace("/", "");
+    }
+    return location.pathname === path;
+  };
+
+  // Scroll to element with offset so user sees partial next section
+  const scrollToElementWithOffset = (element: HTMLElement) => {
+    const navbarHeight = 60;
+    const viewportHeight = window.innerHeight;
+    const elementPosition = element.getBoundingClientRect().top + window.scrollY;
+    // Position element so user can see there's more content below (show ~70% of viewport)
+    const offsetPosition = elementPosition - navbarHeight - (viewportHeight * 0.15);
+    
+    window.scrollTo({
+      top: offsetPosition,
+      behavior: "smooth"
+    });
+  };
+
+
+  useEffect(() => {
+
+    if (location.hash) {
+      const id = location.hash.replace("#", "");
+      setTimeout(() => {
+        const element = document.getElementById(id);
+        if (element) {
+          scrollToElementWithOffset(element);
+        }
+      }, 100);
+    }
+  }, [location.hash, location.key]);
+
+  const handleNavClick = (path: string, e: React.MouseEvent) => {
+    setIsOpen(false);
+    
+    // Handle Home link - scroll to top
+    if (path === "/") {
+      e.preventDefault();
+      if (location.pathname === "/") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+      // Use navigate to properly update React Router state and clear hash
+      navigate("/", { replace: true });
+      return;
+    }
+    
+    if (path.includes("#")) {
+      const id = path.split("#")[1];
+      // If we're on the home page, prevent default and scroll
+      if (location.pathname === "/") {
+        e.preventDefault();
+        const element = document.getElementById(id);
+        if (element) {
+          scrollToElementWithOffset(element);
+          // Use navigate to properly update React Router state
+          navigate(path, { replace: true });
+        }
+      }
+      // If not on home page, let the Link navigate (useEffect will handle scroll)
+    }
+  };
+
+  return (
+    <nav className="bg-secondary sticky top-0 z-50">
+      <div className="container mx-auto px-4">
+        <div className="flex items-center justify-center min-h-14 py-3">
+          {/* Mobile menu button */}
+          <button
+            aria-label="Menu" aria-expanded={isOpen} className="lg:hidden absolute left-4 text-secondary-foreground"
+            onClick={() => setIsOpen(!isOpen)}
+          >
+            {isOpen ? <X size={24} /> : <Menu size={24} />}
+          </button>
+
+          <Link className="lg:hidden text-white font-semibold ml-7" to="/submit" onClick={() => setIsOpen(false)}>Submit Problem Statement</Link>
+          <div className="hidden lg:flex items-center gap-2">
+            {navItems.map((item) => (
+              <Link
+                key={item.name}
+                to={item.path}
+                onClick={(e) => handleNavClick(item.path, e)}
+                className={`nav-link ${
+                  isActive(item.path) ? "nav-link-active" : ""
+                }`}
+              >
+                {item.name}
+              </Link>
+            ))}
+            <Link to="/submit">
+              <Button className="gradient-cta text-primary-foreground px-6 py-2 rounded-lg font-semibold hover:opacity-90 transition-opacity">
+                Submit Problem Statement
+              </Button>
+            </Link>
+          </div>
+        </div>
+
+        {/* Mobile Navigation */}
+        {isOpen && (
+          <div className="lg:hidden pb-4 space-y-2">
+            {navItems.map((item) => (
+              <Link
+                key={item.name}
+                to={item.path}
+                onClick={(e) => handleNavClick(item.path, e)}
+                className={`block nav-link ${
+                  isActive(item.path) ? "nav-link-active" : ""
+                }`}
+              >
+                {item.name}
+              </Link>
+            ))}
+            <Link to="/submit" onClick={() => setIsOpen(false)}>
+              <Button className="w-full gradient-cta text-primary-foreground">
+                Submit Problem Statement
+              </Button>
+            </Link>
+          </div>
+        )}
+      </div>
+    </nav>
+  );
+};
+
+export default Navbar;

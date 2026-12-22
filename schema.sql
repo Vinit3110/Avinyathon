@@ -1,0 +1,10 @@
+CREATE TABLE IF NOT EXISTS registrations (
+  id TEXT PRIMARY KEY,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  company TEXT NOT NULL,
+  email TEXT NOT NULL,
+  utr TEXT UNIQUE NOT NULL,
+  status TEXT NOT NULL DEFAULT 'pending',
+  details TEXT NOT NULL,
+  files TEXT NOT NULL
+);
