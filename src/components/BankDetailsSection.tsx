@@ -18,7 +18,7 @@ const BankDetailsSection = () => {
             Bank Transfer Details
           </h2>
           <p className="text-muted-foreground text-lg">
-            For registration fee payment of ₹5,000 (flat fee for one or multiple problem statements)
+            ₹5,000 for one problem statement or ₹10,000 for two
           </p>
         </div>
 
@@ -68,7 +68,7 @@ const BankDetailsSection = () => {
 
             <div className="mt-6 text-center">
               <p className="text-sm text-muted-foreground">
-                <strong>Registration Fee:</strong> ₹5,000 (covers one or multiple problem statements)
+                <strong>Registration fee</strong> — ₹5,000 per problem statement, up to two per registration. Pay the total in one transfer.
               </p>
             </div>
           </div>

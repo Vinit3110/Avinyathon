@@ -1,4 +1,4 @@
-import { problemStatementSchema } from "../../src/lib/submission";
+import { feeINR, intakeOpen, problemStatementSchema } from "../../src/lib/submission";
 import { z } from "zod";
 
 const fail = (error, status = 400) => Response.json({error}, {status});
@@ -21,12 +21,15 @@ async function extension(file, max) {
 }
 
 export async function onRequestPost({request, env}) {
-  if (Date.now() >= Date.parse("2027-02-16T00:00:00+05:30"))
+  if (!intakeOpen())
     return fail("Industry submissions are closed.",403);
   if (request.headers.get("origin") !== new URL(request.url).origin)
     return fail("Please use the official registration form.",403);
-  if (Number(request.headers.get("content-length")) > 32 * mb)
-    return fail("Please reduce your combined attachments to under 31 MB.",413);
+  if (!request.headers.get("content-type")?.startsWith("multipart/form-data;"))
+    return fail("Use the registration form.",415);
+  const length = Number(request.headers.get("content-length"));
+  if (!Number.isSafeInteger(length) || length <= 0 || length > 26 * mb)
+    return fail("Check your files and retry. The total upload limit is 25 MB.",413);
   const body = await request.formData().catch(() => null);
   const id = body?.get("id");
   if (!z.string().uuid().safeParse(id).success || body.get("website") !== "")
@@ -36,7 +39,15 @@ export async function onRequestPost({request, env}) {
   catch { return fail("Invalid registration details."); }
   const parsed = problemStatementSchema.safeParse(payload);
   if (!parsed.success) return fail("Please review the company and problem details.");
-  const data = parsed.data;
+  const amountDueINR = feeINR(parsed.data.problems.length);
+  if (body.get("amountDueINR") !== String(amountDueINR))
+    return fail("The fee schedule changed. Refresh and check the total. If you already paid, contact the organizers before paying again.",409);
+  const data = {...parsed.data, amountDueINR};
+  const allowed = new Set(["id","details","website","proof","amountDueINR",
+    ...data.problems.map((_,i) => "resource" + i)]);
+  for (const key of body.keys()) {
+    if (!allowed.delete(key)) return fail("Unexpected or duplicate field.");
+  }
   const pending = [["proof",body.get("proof"),5]];
   data.problems.forEach((_, i) => {
     const name = "resource" + i;

@@ -1,4 +1,12 @@
 import { z } from "zod";
+
+export const MAX_PROBLEMS = 2;
+export const feeINR = (count: number) => count * 5000;
+export const feeLabel = (count: number) => "₹" + feeINR(count).toLocaleString("en-IN");
+export const intakeOpen = (now = Date.now()) =>
+  now >= Date.parse("2026-12-21T00:00:00+05:30") &&
+  now < Date.parse("2027-01-21T00:00:00+05:30");
+
 const problemSchema = z.object({
   domain: z.string().trim().min(1, "Please select a domain"),
   problemTitle: z.string().trim().min(5, "Problem title must be at least 5 characters").max(200),
@@ -16,7 +24,7 @@ export const problemStatementSchema = z.object({
   sourceOfInfo: z.string().trim().min(1, "Please select a source of information"),
   sourceOfInfoDetail: z.string().max(200).optional(),
   companyWebsite: z.string().url("Please enter a valid URL").max(255).optional().or(z.literal("")),
-  problems: z.array(problemSchema).min(1, "At least one problem statement is required"),
+  problems: z.array(problemSchema).min(1, "At least one problem statement is required").max(MAX_PROBLEMS),
   transactionId: z.string().trim().toUpperCase().min(5, "Please enter a valid transaction ID").max(100),
 });
 

@@ -118,10 +118,10 @@ const rules = [
   },
   {
     number: 9,
-    title: "Multiple Submissions Allowed",
+    title: "Problem Statement Limit and Fees",
     icon: Send,
     content: [
-      "Industries may submit one or more problem statements.",
+      "Submit up to two problem statements per registration. The fee is ₹5,000 for one or ₹10,000 for two. Pay the total in one transfer and upload one proof.",
       "Each problem may optionally carry its own sponsorship support for prizes."
     ]
   },

@@ -14,7 +14,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { ArrowLeft, ArrowRight, Send, CheckCircle2, Building2, FileText, CreditCard, Upload, Plus, Trash2 } from "lucide-react";
 
-import { problemStatementSchema } from "@/lib/submission";
+import { feeINR, feeLabel, intakeOpen, MAX_PROBLEMS, problemStatementSchema } from "@/lib/submission";
 type ProblemStatementForm = z.infer<typeof problemStatementSchema>;
 
 const domains = [
@@ -183,6 +183,7 @@ const SubmitProblem = () => {
   };
 
   const addProblemStatement = () => {
+    if (fields.length >= MAX_PROBLEMS) return;
     append({
       domain: "",
       problemTitle: "",
@@ -196,17 +197,10 @@ const SubmitProblem = () => {
   const removeProblemStatement = (index: number) => {
     if (fields.length > 1) {
       remove(index);
-      // Clean up resource file state for removed index
-      setResourceFiles(prev => {
-        const updated = { ...prev };
-        delete updated[index];
-        return updated;
-      });
-      setResourcePreviews(prev => {
-        const updated = { ...prev };
-        delete updated[index];
-        return updated;
-      });
+      // The remaining problem moves to index zero, including its attachment.
+      const remaining = index === 0 ? 1 : 0;
+      setResourceFiles(prev => ({0: prev[remaining] ?? null}));
+      setResourcePreviews(prev => ({0: prev[remaining] ?? null}));
     }
   };
 
@@ -252,6 +246,7 @@ const SubmitProblem = () => {
     ticket.current ||= crypto.randomUUID();
     body.set("id", ticket.current);
     body.set("details", JSON.stringify(data));
+    body.set("amountDueINR", String(feeINR(data.problems.length)));
     body.set("website", honeypotRef.current?.value || "");
     body.set("proof", paymentProofFile);
     data.problems.forEach((_, i) => {
@@ -284,6 +279,12 @@ const SubmitProblem = () => {
     <p className="font-mono my-6">{receipt}</p>
     <a href="/contact" className="text-primary underline">Contact the organizers</a>
   </main><Footer/></>;
+  if (!intakeOpen()) return <><Header/><Navbar/><main className="p-10 text-center">
+    <h1 className="text-2xl font-bold">Industry submissions are closed</h1>
+    <p>The submission window runs from 21 December 2026 through 20 January 2027 (IST).</p>
+    <a href="/contact" className="underline">Contact the organizers</a>
+  </main><Footer/></>;
+
   return (
     <div className="min-h-screen bg-muted/30">
       <Header />
@@ -292,7 +293,7 @@ const SubmitProblem = () => {
       <main className="py-8">
         <div className="container mx-auto px-4">
           <div className="max-w-4xl mx-auto">
-            <p className="text-center mb-4 font-semibold">Industry submissions close on 15 February 2027 at 11:59 pm IST. Registration costs ₹5,000 for one or more problems submitted together.</p>
+            <p className="text-center mb-4 font-semibold">Industry submissions close on 20 January 2027 at 11:59 pm IST. Submit up to two problem statements at {feeLabel(1)} each.</p>
             {/* Back Button */}
             <Button
               variant="ghost"
@@ -343,7 +344,7 @@ const SubmitProblem = () => {
               </h1>
               <p className="text-muted-foreground mb-6 text-sm">
                 {currentStep === 1 && "Enter your company and contact information."}
-                {currentStep === 2 && "Describe your industry problem statement(s). You can add multiple problems."}
+                {currentStep === 2 && "Describe one or two problems. Make one transfer for the total shown."}
                 {currentStep === 3 && "Complete your payment and upload proof."}
               </p>
 
@@ -477,6 +478,7 @@ const SubmitProblem = () => {
                               variant="ghost"
                               size="sm"
                               onClick={() => removeProblemStatement(index)}
+                              aria-label={`Remove problem statement ${index + 1}`}
                               className="text-destructive hover:text-destructive/80"
                             >
                               <Trash2 className="w-4 h-4 mr-1" />
@@ -617,8 +619,10 @@ const SubmitProblem = () => {
                       </div>
                     ))}
 
-                    {/* Add More Problem Statement Button */}
-                    <Button
+                    <p aria-live="polite" className="text-center font-semibold text-primary">
+                      {fields.length} {fields.length === 1 ? "statement" : "statements"} × {feeLabel(1)} = {feeLabel(fields.length)}
+                    </p>
+                    {fields.length < MAX_PROBLEMS && <Button
                       type="button"
                       variant="outline"
                       onClick={addProblemStatement}
@@ -626,7 +630,7 @@ const SubmitProblem = () => {
                     >
                       <Plus className="w-4 h-4 mr-2" />
                       Add Another Problem Statement
-                    </Button>
+                    </Button>}
                   </div>
                 )}
 
@@ -639,14 +643,14 @@ const SubmitProblem = () => {
                         Payment Summary
                       </h3>
                       <p className="text-muted-foreground text-sm mb-3">
-                        Registration Fee: <span className="font-semibold text-foreground">₹5,000</span> for one or multiple problem statements
+                        {fields.length} {fields.length === 1 ? "statement" : "statements"} × {feeLabel(1)} each
                       </p>
                       <div className="bg-background rounded-lg p-4 border border-border">
                         <p className="text-2xl font-heading font-bold text-primary text-center">
-                          Total: ₹5,000
+                          Total: {feeLabel(fields.length)}
                         </p>
                         <p className="text-muted-foreground text-sm text-center mt-1">
-                          Registration Fee
+                          Pay the full amount in one transfer and enter its UTR below.
                         </p>
                       </div>
                     </div>

@@ -55,7 +55,7 @@ const HeroSection = () => {
 
             <p className="text-foreground text-lg">
               <strong>KBTCOE</strong> is organizing a{" "}
-              <strong>State-Level KBT-AVINYATHON in April 2027</strong> designed to bring
+              <strong>State-Level KBT-AVINYATHON 2027</strong> designed to bring
               together innovative young minds to solve real-world industry problems.
             </p>
 
@@ -71,7 +71,7 @@ const HeroSection = () => {
 
             <p className="text-muted-foreground">
               Connect with brilliant innovators ready to tackle your problems.
-              Submit your problem statement by 15 February 2027.
+              Submit up to two problem statements by 20 January 2027. Final evaluation and winner announcement take place on 13 March 2027.
             </p>
 
             <div className="flex flex-wrap gap-4">
