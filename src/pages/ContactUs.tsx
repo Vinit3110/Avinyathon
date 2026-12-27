@@ -17,10 +17,9 @@ const contacts = [
     email: "deshmukh.tejaswini@kbtcoe.org",
   },
   {
-    name: "Mr. P.D. Aher",
+    name: "Dr. A. K. Patil",
     role: "Sponsorship Coordinator",
-    phone: "7588833992",
-    email: "aher.pritesh@kbtcoe.org",
+    phone: "94037 09298"
   },
 ];
 
@@ -51,19 +50,19 @@ const ContactUs = () => {
                 <p className="text-sm text-muted-foreground mb-4">{contact.role}</p>
                 <div className="space-y-2">
                   <a
-                    href={`tel:${contact.phone}`}
+                    href={`tel:${contact.phone.replace(/\s/g, "")}`}
                     className="flex items-center gap-2 text-sm text-foreground hover:text-primary transition-colors"
                   >
                     <Phone className="w-4 h-4 text-primary" />
                     {contact.phone}
                   </a>
-                  <a
+                  {contact.email && <a
                     href={`mailto:${contact.email}`}
                     className="flex items-center gap-2 text-sm text-foreground hover:text-primary transition-colors"
                   >
                     <Mail className="w-4 h-4 text-primary shrink-0" />
                     {contact.email}
-                  </a>
+                  </a>}
                 </div>
               </div>
             ))}

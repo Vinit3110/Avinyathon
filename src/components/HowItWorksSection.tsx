@@ -5,49 +5,49 @@ const steps = [
     number: 1,
     title: "Industry Problem Statement",
     description: "Industries submit their real-world problem statements through our registration portal.",
-    date: "21 DEC 2026 – 20 JAN 2027",
+    date: "21st Dec 2026 – 20th Jan 2027",
   },
   {
     number: 2,
     title: "Screening & Shortlisting",
     description: "Problem statements are checked for clarity, completeness, and required structure.",
-    date: "21–23 JAN 2027",
+    date: "21st – 23rd Jan 2027",
   },
   {
     number: 3,
     title: "Intimation to Industry",
     description: "Shortlisted problem statement details are communicated to participating industries.",
-    date: "24 JAN 2027",
+    date: "24th Jan 2027",
   },
   {
     number: 4,
     title: "Open to Students",
     description: "KBT Avinyathon 2027 opens for student participation with all selected problem statements.",
-    date: "25 JAN 2027",
+    date: "25th Jan 2027",
   },
   {
     number: 5,
     title: "Solution Submission",
     description: "Student teams develop and submit their innovative solutions for the challenges.",
-    date: "20 FEB 2027",
+    date: "20th Feb 2027",
   },
   {
     number: 6,
     title: "Screening of Solutions",
     description: "Expert panel screens and evaluates the best solutions from all submissions.",
-    date: "21–27 FEB 2027",
+    date: "21st – 27th Feb 2027",
   },
   {
     number: 7,
     title: "Final Evaluation",
     description: "Shortlisted solutions are presented to industry experts for final evaluation.",
-    date: "13 MAR 2027",
+    date: "13th Mar 2027",
   },
   {
     number: 8,
     title: "Winner Announcement",
     description: "Winners are announced and prizes are distributed during the valedictory ceremony.",
-    date: "13 MAR 2027",
+    date: "13th Mar 2027",
   },
 ];
 
@@ -88,7 +88,7 @@ const HowItWorksSection = () => {
                   } hover:shadow-xl transition-all duration-300 h-full`}
                 >
                   <div className="step-badge mb-4 mx-auto text-sm">
-                    {step.number}
+                    {step.number}<sup>{["st", "nd", "rd"][step.number - 1] ?? "th"}</sup>
                   </div>
                   <h3 className="text-base font-heading font-bold text-center mb-2 text-foreground">
                     {step.title}
@@ -97,7 +97,7 @@ const HowItWorksSection = () => {
                     {step.description}
                   </p>
                   <div className="text-center">
-                    <span className="inline-block bg-primary/10 text-primary text-xs font-semibold px-3 py-1 rounded-full">
+                    <span className="inline-block text-balance bg-primary/10 text-primary text-xs font-semibold px-3 py-1 rounded-full">
                       {step.date}
                     </span>
                   </div>
@@ -146,7 +146,7 @@ const HowItWorksSection = () => {
                       step.number === 8 ? "!bg-green-500" : ""
                     }`}
                   >
-                    {step.number}
+                    {step.number}<sup>{["st", "nd", "rd"][step.number - 1] ?? "th"}</sup>
                   </div>
                   <h3 className="text-base font-heading font-bold text-center mb-2 text-foreground">
                     {step.title}

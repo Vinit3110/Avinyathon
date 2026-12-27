@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import kbtcoeLogo from "@/assets/kbtcoe-logo.png";
-import avinyathonLogo from "@/assets/avinyathon-logo.png";
+import avinyathonLogo from "@/assets/avinyathon-2027.svg";
 
 const Header = () => {
   return (
@@ -36,6 +36,7 @@ const Header = () => {
           <Link to="/" className="flex-shrink-0">
             <img
               src={avinyathonLogo}
+              width="96" height="96"
               alt="KBT Avinyathon 2027 Logo"
               className="h-10 sm:h-16 md:h-24 w-auto object-contain"
             />

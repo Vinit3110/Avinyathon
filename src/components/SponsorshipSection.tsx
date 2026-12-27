@@ -78,8 +78,8 @@ const contactPersons = [
     phone: "9403498919"
   },
   {
-    name: "Mr. Pritesh Aher",
-    phone: "7588833992"
+    name: "Dr. A. K. Patil",
+    phone: "94037 09298"
   }
 ];
 
@@ -115,13 +115,13 @@ const SponsorshipSection = () => {
           </div>
           <div className="grid lg:grid-cols-3 gap-4">
             {contactPersons.map((person, index) => (
-              <div 
-                key={index} 
+              <div
+                key={index}
                 className="bg-background rounded-xl p-4 text-center shadow-sm border border-border"
               >
                 <p className="font-semibold text-foreground mb-2">{person.name}</p>
-                <a 
-                  href={`tel:${person.phone}`} 
+                <a
+                  href={`tel:${person.phone.replace(/\s/g, "")}`}
                   className="inline-flex items-center gap-2 text-primary hover:underline font-medium"
                 >
                   <Phone className="w-4 h-4" />
@@ -135,8 +135,8 @@ const SponsorshipSection = () => {
         {/* Sponsorship Tiers */}
         <div className="grid lg:grid-cols-3 gap-8 mb-16">
           {sponsorshipTiers.map((tier, index) => (
-            <Card 
-              key={index} 
+            <Card
+              key={index}
               className={`relative overflow-hidden hover:shadow-xl transition-all duration-300 ${
                 index === 0 ? "border-2 border-yellow-500" : "border-border"
               }`}
@@ -189,8 +189,8 @@ const SponsorshipSection = () => {
         {/* Transparency Note */}
         <div className="mt-12 text-center">
           <p className="text-sm text-muted-foreground max-w-2xl mx-auto">
-            <strong>Transparency & Accountability:</strong> A signed fund utilization report / acknowledgment 
-            can be provided upon request. The institute ensures fair evaluation, proper documentation, 
+            <strong>Transparency & Accountability:</strong> A signed fund utilization report / acknowledgment
+            can be provided upon request. The institute ensures fair evaluation, proper documentation,
             and transparent distribution.
           </p>
         </div>
