@@ -8,3 +8,10 @@ CREATE TABLE IF NOT EXISTS registrations (
   details TEXT NOT NULL,
   files TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS intake_limits (
+  bucket TEXT PRIMARY KEY,
+  expires INTEGER NOT NULL,
+  attempts INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS intake_expiry ON intake_limits(expires);

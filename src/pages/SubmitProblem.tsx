@@ -1,4 +1,5 @@
 import { useState, useRef } from "react";
+import SubmissionCheck from "@/components/SubmissionCheck";
 import { useNavigate } from "react-router-dom";
 import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -238,9 +239,11 @@ const SubmitProblem = () => {
   const ticket = useRef("");
   const [receipt, setReceipt] = useState("");
   const [failure, setFailure] = useState("");
+  const [token, setToken] = useState<string | null>(null);
+  const [check, refreshCheck] = useState(0);
 
   const onSubmit = async (data: ProblemStatementForm) => {
-    if (isSubmitting) return;
+    if (isSubmitting || token === null || currentStep !== 3) return;
     if (!paymentProofFile) return setFailure("Upload your payment proof before submitting.");
     const body = new FormData();
     ticket.current ||= crypto.randomUUID();
@@ -257,7 +260,8 @@ const SubmitProblem = () => {
     setIsUploading(true);
     setFailure("");
     try {
-      const response = await fetch("/api/submit", {method:"POST", body});
+      const response = await fetch("/api/submit", {method:"POST", body,
+        headers: token ? {"X-Registration-Token":token} : {}});
       const result = await response.json();
       if (response.status !== 201 || result.id !== ticket.current) {
         setFailure(result.error || "Submission unconfirmed. Please contact the organizers before paying again.");
@@ -268,6 +272,7 @@ const SubmitProblem = () => {
     } catch {
       setFailure("Submission unconfirmed. Keep this tab open and retry. Do not pay again.");
     } finally {
+      if (token) refreshCheck(n => n + 1);
       setIsSubmitting(false);
       setIsUploading(false);
     }
@@ -755,6 +760,7 @@ const SubmitProblem = () => {
                   </div>
                 )}
 
+                {currentStep === 3 && <SubmissionCheck key={check} onToken={setToken}/>}
                 {failure && <p role="alert" className="my-3 text-red-700">{failure}</p>}
                 {/* Honeypot field - hidden from users, bots fill it */}
                 <input
@@ -799,7 +805,7 @@ const SubmitProblem = () => {
                     <Button
                       type="submit"
                       className="gradient-cta text-primary-foreground font-semibold px-8 transition-all duration-300 hover:scale-105"
-                      disabled={isSubmitting || isUploading}
+                      disabled={isSubmitting || isUploading || token === null}
                     >
                       {isSubmitting || isUploading ? (
                         "Submitting..."

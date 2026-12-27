@@ -1,5 +1,12 @@
 import { feeINR, intakeOpen, problemStatementSchema } from "../../src/lib/submission";
 import { z } from "zod";
+import { admit, verifyChallenge } from "../../server/intake";
+
+export function onRequestGet({env}) {
+  return Response.json({siteKey: env.TURNSTILE_SITE_KEY || ""}, {
+    headers: {"Cache-Control": "no-store"}
+  });
+}
 
 const fail = (error, status = 400) => Response.json({error}, {status});
 const accepted = id => Response.json({id}, {status:201});
@@ -30,6 +37,18 @@ export async function onRequestPost({request, env}) {
   const length = Number(request.headers.get("content-length"));
   if (!Number.isSafeInteger(length) || length <= 0 || length > 26 * mb)
     return fail("Check your files and retry. The total upload limit is 25 MB.",413);
+  const ip = request.headers.get("CF-Connecting-IP");
+  const hostname = new URL(request.url).hostname;
+  try {
+    if (!ip && !["localhost", "127.0.0.1"].includes(hostname)) throw new Error("Missing client address");
+    const retryAfter = await admit(env.DB, ip || "local");
+    if (retryAfter) return Response.json({error:"Too many attempts. Please wait " + Math.ceil(retryAfter/60) + " minutes and retry without paying again."},
+      {status:429, headers:{"Retry-After":String(retryAfter)}});
+    if (!await verifyChallenge(env, request.headers.get("X-Registration-Token"), hostname))
+      return fail("Verification expired or failed. Complete the check again without paying again.",403);
+  } catch {
+    return fail("Verification unavailable. Retry later without paying again.",503);
+  }
   const body = await request.formData().catch(() => null);
   const id = body?.get("id");
   if (!z.string().uuid().safeParse(id).success || body.get("website") !== "")
