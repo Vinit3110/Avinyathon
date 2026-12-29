@@ -1,0 +1,822 @@
+.desk {
+  --ink: #182338;
+  --sub: #657187;
+  --line: #e3e8ef;
+  --bg: #f5f7fb;
+  --panel: white;
+  --wash: #f8f9fc;
+  --accent: #5048d7;
+  --focus: #7776f5;
+  color: var(--ink);
+  background: var(--bg);
+  min-height: 100dvh;
+  font:
+    14px/1.5 Inter,
+    system-ui,
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+.desk.night {
+  color-scheme: dark;
+  --ink: #f1f4fc;
+  --sub: #acb8cf;
+  --line: #303e53;
+  --bg: #101625;
+  --panel: #192336;
+  --wash: #1e2a40;
+  --accent: #b8b7ff;
+}
+.desk :is(h1, h2, h3, h4) {
+  font-family: inherit;
+  font-weight: 650;
+  color: inherit;
+  letter-spacing: -0.025em;
+  line-height: 1.28;
+}
+.desk h1 {
+  font-size: 30px;
+  letter-spacing: -0.04em;
+}
+.desk h2 {
+  font-size: 18px;
+}
+.desk h3 {
+  font-size: 17px;
+}
+.desk svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.8;
+  flex: none;
+}
+.desk :is(a, button, input, select, textarea):focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.desk :is(button, a) {
+  transition:
+    color 0.15s,
+    background 0.15s,
+    border-color 0.15s;
+}
+.desk button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.desk .push {
+  flex: 1;
+}
+.desk aside,
+.desk .mobileSide {
+  width: 244px;
+  position: fixed;
+  inset: 0 auto 0 0;
+  height: 100dvh;
+  background: #131c32;
+  color: #fff;
+  z-index: 3;
+}
+.desk .sideInner {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding: 0 16px 18px;
+}
+.desk aside {
+  overflow: auto;
+}
+.desk .brand,
+.desk .sideInner a,
+.desk .demo strong,
+.desk .demo button,
+.desk .primary,
+.desk .square,
+.desk .profile,
+.desk .crumb,
+.desk .tag,
+.desk header,
+.desk .intro,
+.desk .line,
+.desk .line a,
+.desk .line span,
+.desk .record,
+.desk .pager,
+.desk .tools,
+.desk .search,
+.desk .dates,
+.desk .notice,
+.desk .confirm {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.desk .brand {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  padding: 26px 6px 30px;
+  gap: 12px;
+}
+.desk .brand img {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+  background: white;
+  border-radius: 50%;
+  padding: 2px;
+}
+.desk .brand span,
+.desk .navTitle {
+  display: block;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: #a1aecb;
+  font-size: 10px;
+  font-weight: 600;
+}
+.desk .brand button {
+  margin-left: auto;
+}
+.desk .navTitle {
+  margin: 10px 14px 12px;
+}
+.desk .sideInner a {
+  gap: 12px;
+  padding: 12px 13px;
+  margin-bottom: 5px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #c2cce2;
+}
+.desk .sideInner a:hover {
+  background: #24304a;
+  color: white;
+}
+.desk .sideInner a.active {
+  color: white;
+  background: #504adc;
+}
+.desk .sideInner a b {
+  font-size: 11px;
+  background: #ffffff1f;
+  border-radius: 6px;
+  margin-left: auto;
+  padding: 1px 7px;
+}
+.desk .demo {
+  background: #1d2943;
+  border: 1px solid #2b3852;
+  border-radius: 12px;
+  padding: 16px;
+  margin: 28px 0 16px;
+  font-size: 12px;
+}
+.desk .demo strong {
+  font-size: 13px;
+}
+.desk .demo svg {
+  width: 15px;
+  color: #bdc2ff;
+}
+.desk .demo p {
+  color: #b7c3dc;
+  margin: 8px 0 14px;
+}
+.desk .demo button {
+  color: #dddfff;
+  font-size: 12px;
+  font-weight: 600;
+}
+.desk .demo button:hover {
+  color: white;
+  text-decoration: underline;
+}
+.desk .site {
+  justify-content: space-between;
+}
+.desk .work {
+  margin-left: 244px;
+}
+.desk header {
+  height: 76px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+  padding: 0 clamp(22px, 3vw, 56px);
+  gap: 16px;
+}
+.desk .crumb {
+  color: var(--sub);
+  font-size: 13px;
+}
+.desk .crumb strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+.desk .crumb svg,
+.desk .tag svg {
+  width: 14px;
+}
+.desk .tag {
+  font-size: 11px;
+  font-weight: 600;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: #efefff;
+  color: #524dcc;
+}
+.desk .profile {
+  border-left: 1px solid var(--line);
+  padding-left: 20px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.desk .profile span {
+  display: block;
+  color: var(--sub);
+  font-size: 11px;
+  font-weight: 400;
+}
+.desk .profile b,
+.desk .monogram,
+.desk .tile {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  background: #e8e8ff;
+  color: #5144c3;
+  border-radius: 50%;
+  font-weight: 650;
+}
+.desk .square {
+  width: 34px;
+  height: 34px;
+  justify-content: center;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--sub);
+  flex: none;
+}
+.desk .square:enabled:hover {
+  background: var(--wash);
+  color: var(--accent);
+}
+.desk .hamburger {
+  display: none;
+}
+.desk main {
+  max-width: 1500px;
+  margin: auto;
+  padding: 32px clamp(22px, 3vw, 56px) 54px;
+}
+.desk .intro,
+.desk .line {
+  justify-content: space-between;
+}
+.desk .intro p {
+  color: var(--sub);
+  margin-top: 6px;
+}
+.desk .primary {
+  background: #5149d9;
+  color: white;
+  border-radius: 9px;
+  font-weight: 600;
+  padding: 11px 17px;
+  justify-content: center;
+  font-size: 13px;
+  flex: none;
+  box-shadow: 0 2px 4px #24349116;
+}
+.desk .primary:enabled:hover,
+.desk a.primary:hover {
+  background: #4038bf;
+}
+.desk .stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 26px;
+}
+.desk .panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 2px 4px #18254004;
+}
+.desk .stats a {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: start;
+  gap: 2px;
+  padding: 20px;
+  color: var(--sub);
+  font-size: 13px;
+  font-weight: 500;
+}
+.desk .stats a:hover {
+  border-color: var(--focus);
+}
+.desk .stats .go {
+  width: 16px;
+  color: var(--sub);
+}
+.desk .stats strong {
+  color: var(--ink);
+  grid-column: 1/-1;
+  font-size: 29px;
+  letter-spacing: -1px;
+  line-height: 1.25;
+  margin-top: 10px;
+}
+.desk .stats span:last-child {
+  grid-column: 1/-1;
+}
+.desk .tile {
+  border-radius: 10px;
+  width: 38px;
+  height: 38px;
+}
+.desk .tile svg {
+  width: 20px;
+  height: 20px;
+}
+.desk .indigo,
+.desk .shade0 {
+  color: #5443c4;
+  background: #eeebff;
+}
+.desk .green,
+.desk .shade1 {
+  color: #087857;
+  background: #ddf7ed;
+}
+.desk .blue,
+.desk .shade2 {
+  color: #2462b6;
+  background: #e5efff;
+}
+.desk .amber,
+.desk .shade3 {
+  color: #995509;
+  background: #fff2d6;
+}
+.desk .red,
+.desk .shade4 {
+  color: #af364b;
+  background: #ffe8ee;
+}
+.desk .tablePanel {
+  overflow: hidden;
+  margin-top: 24px;
+}
+.desk .line,
+.desk .tools {
+  padding: 19px 23px;
+}
+.desk .line a,
+.desk .empty button {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+}
+.desk .line a svg {
+  width: 15px;
+}
+.desk table {
+  text-align: left;
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+}
+.desk :is(th, td) {
+  padding: 14px;
+  border-top: 1px solid var(--line);
+  color: var(--sub);
+}
+.desk :is(th, td):first-child {
+  padding-left: 23px;
+  width: 31%;
+}
+.desk :is(th, td):last-child {
+  padding-right: 20px;
+  width: 34px;
+}
+.desk th {
+  background: var(--wash);
+  font-size: 11px;
+  letter-spacing: 0.03em;
+  font-weight: 600;
+  padding-block: 11px;
+}
+.desk tr {
+  cursor: pointer;
+}
+.desk thead tr {
+  cursor: default;
+}
+.desk tbody tr:hover {
+  background: var(--wash);
+}
+.desk .record {
+  color: var(--ink);
+  gap: 12px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 13px;
+}
+.desk .record:hover {
+  color: var(--accent);
+}
+.desk .record small {
+  display: block;
+  color: var(--sub);
+  font-size: 12px;
+  font-weight: 400;
+  margin-top: 2px;
+}
+.desk .monogram {
+  border-radius: 10px;
+  font-size: 12px;
+}
+.desk td:last-child svg {
+  width: 16px;
+}
+.desk .pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 30px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.desk .pill:before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+  border-radius: 50%;
+}
+.desk .dates {
+  padding: 18px 22px;
+  margin-top: 22px;
+  font-size: 12px;
+  flex-wrap: wrap;
+}
+.desk .dates svg {
+  color: var(--accent);
+}
+.desk .dates span {
+  padding-left: 20px;
+  margin-left: auto;
+  border-left: 1px solid var(--line);
+  color: var(--sub);
+}
+.desk .dates b {
+  color: var(--ink);
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+}
+.desk .tools {
+  flex-wrap: wrap;
+}
+.desk .search,
+.desk select,
+.desk textarea {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  padding: 9px 12px;
+  border-radius: 8px;
+  color: var(--ink);
+  font-size: 13px;
+  min-width: 0;
+}
+.desk .search {
+  flex: 1;
+  min-width: 180px;
+  color: var(--sub);
+}
+.desk .search input {
+  background: none;
+  min-width: 0;
+  width: 100%;
+  color: var(--ink);
+}
+.desk .search:focus-within {
+  outline: 2px solid var(--focus);
+}
+.desk .search input:focus {
+  outline: none;
+}
+.desk .pager,
+.desk .empty {
+  padding: 16px 22px;
+  border-top: 1px solid var(--line);
+  color: var(--sub);
+  font-size: 12px;
+}
+.desk .empty {
+  text-align: center;
+  padding-block: 50px;
+}
+.desk .empty button {
+  margin-top: 12px;
+}
+.desk dialog {
+  margin: 0;
+  padding: 0;
+  max-height: 100dvh;
+  max-width: 100%;
+  border: 0;
+}
+.desk dialog::backdrop {
+  background: rgb(10 18 38 / 44%);
+}
+.desk .drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(100%, 530px);
+  height: 100dvh;
+  background: var(--panel);
+  color: var(--ink);
+  overflow: auto;
+}
+.desk .drawerHead {
+  padding: 22px 26px 0;
+  background: var(--wash);
+  border-bottom: 1px solid var(--line);
+}
+.desk .drawerHead .line,
+.desk .sheet .line {
+  padding: 0;
+}
+.desk .drawer small {
+  font-size: 12px;
+  color: var(--sub);
+  font-weight: 500;
+}
+.desk .drawer h2 {
+  font-size: 24px;
+  margin-top: 6px;
+}
+.desk .switches {
+  display: flex;
+  gap: 20px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+.desk .switches button {
+  border-bottom: 3px solid transparent;
+  padding: 10px 0;
+  font-size: 13px;
+  color: var(--sub);
+  font-weight: 600;
+}
+.desk .switches button[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.desk .drawerBody {
+  padding: 26px;
+  display: grid;
+  gap: 16px;
+}
+.desk .drawerBody p {
+  color: var(--sub);
+}
+.desk dl {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+.desk dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+}
+.desk dt {
+  color: var(--sub);
+}
+.desk dd {
+  text-align: right;
+  font-weight: 500;
+}
+.desk .brief {
+  text-align: left;
+  display: grid;
+  gap: 5px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px;
+  font-weight: 600;
+}
+.desk .brief:hover {
+  border-color: var(--focus);
+}
+.desk .sheet {
+  background: var(--wash);
+  border: 1px solid var(--line);
+  padding: 16px;
+  border-radius: 12px;
+}
+.desk .sheet .line {
+  font-weight: 600;
+  font-size: 13px;
+}
+.desk .paper {
+  margin-top: 14px;
+  background: var(--panel);
+  padding: 18px;
+  border: 1px dashed var(--line);
+  font-size: 13px;
+  display: grid;
+  gap: 6px;
+}
+.desk .paper small {
+  color: var(--accent);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+}
+.desk .drawer label {
+  font-size: 13px;
+  font-weight: 600;
+}
+.desk .drawer :is(select, textarea) {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  font-weight: 400;
+}
+.desk .drawer .confirm {
+  font-weight: 400;
+}
+.desk .drawer input {
+  accent-color: #504adc;
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.desk [role="alert"] {
+  color: #ad2840 !important;
+  background: #ffe8ee;
+  padding: 10px;
+  border-radius: 6px;
+}
+.desk .notice {
+  position: fixed;
+  bottom: 22px;
+  right: 22px;
+  background: #12674f;
+  color: white;
+  padding: 14px 18px;
+  border-radius: 10px;
+  box-shadow: 0 8px 40px #0002;
+}
+@media (max-width: 1100px) {
+  .desk aside {
+    display: none;
+  }
+  .desk .work {
+    margin: 0;
+  }
+  .desk .hamburger {
+    display: flex;
+  }
+}
+@media (max-width: 760px) {
+  .desk .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 20px;
+  }
+  .desk .stats a {
+    padding: 15px;
+    font-size: 12px;
+  }
+  .desk .stats strong {
+    font-size: 24px;
+  }
+  .desk main {
+    padding: 22px 16px 40px;
+  }
+  .desk header {
+    padding: 0 16px;
+    gap: 10px;
+    height: 64px;
+  }
+  .desk .crumb,
+  .desk .profile div {
+    display: none;
+  }
+  .desk .profile {
+    padding-left: 10px;
+  }
+  .desk .intro {
+    align-items: start;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .desk h1 {
+    font-size: 25px;
+  }
+  .desk .intro p {
+    font-size: 13px;
+  }
+  .desk .tablePanel {
+    margin-top: 16px;
+  }
+  .desk .line,
+  .desk .tools,
+  .desk .pager {
+    padding: 16px;
+  }
+  .desk .tools > * {
+    flex: auto;
+  }
+  .desk .tools .search {
+    flex-basis: 100%;
+  }
+  .desk thead {
+    display: none;
+  }
+  .desk :is(table, tbody) {
+    display: block;
+  }
+  .desk tbody tr {
+    position: relative;
+    display: grid;
+    gap: 8px;
+    padding: 16px;
+    border-top: 1px solid var(--line);
+  }
+  .desk tbody tr td,
+  .desk tbody tr td:first-child {
+    padding: 0;
+    width: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border: 0;
+    text-align: right;
+    font-size: 12px;
+    gap: 10px;
+  }
+  .desk tbody tr td:first-child {
+    padding-right: 22px;
+    margin-bottom: 4px;
+  }
+  .desk tbody tr td:not(:first-child, :last-child):before {
+    content: attr(data-label);
+    text-align: left;
+    flex: none;
+  }
+  .desk tbody tr td:last-child {
+    position: absolute;
+    top: 23px;
+    right: 12px;
+    width: auto;
+    padding: 0;
+  }
+  .desk .dates span {
+    flex-basis: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border: 0;
+    padding: 0;
+  }
+  .desk .drawerHead,
+  .desk .drawerBody {
+    padding: 16px;
+  }
+  .desk .drawerHead {
+    padding-bottom: 0;
+  }
+  .desk .switches {
+    gap: 12px;
+  }
+  .desk .switches button {
+    font-size: 12px;
+  }
+  .desk h2 {
+    font-size: 16px;
+  }
+  .desk .line a {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .desk .record {
+    padding: 0 !important;
+    font-size: 13px !important;
+  }
+  .desk .square {
+    padding: 0 !important;
+    height: 34px !important;
+  }
+}

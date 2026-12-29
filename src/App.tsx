@@ -9,6 +9,9 @@ import Rules from "./pages/Rules";
 import ContactUs from "./pages/ContactUs";
 import NotFound from "./pages/NotFound";
 import ScrollToTop from "./components/ScrollToTop";
+import { lazy, Suspense } from "react";
+
+const Admin = lazy(() => import("./admin/Admin"));
 
 const queryClient = new QueryClient();
 
@@ -24,6 +27,7 @@ const App = () => (
           <Route path="/submit" element={<SubmitProblem />} />
           <Route path="/rules" element={<Rules />} />
           <Route path="/contact" element={<ContactUs />} />
+          <Route path="/admin/:section?" element={<Suspense fallback={<p role="status">Loading workspace…</p>}><Admin /></Suspense>} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
