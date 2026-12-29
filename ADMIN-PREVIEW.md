@@ -6,13 +6,13 @@ This branch uses fictional companies, simulated proofs and sample documents. The
 
 ## Review checklist
 
-- [ ] Open Overview. Confirm 10 registrations, 15 statements, 4 pending payments and 4 shortlisted problems. Open a counter to see the corresponding records.
-- [ ] Choose Review payments, open Aster Motion and select Verified. Try saving without the checkbox. Confirm the check, save, then check the pending count drops to three.
+- [ ] Open Overview. Confirm 10 registrations, 15 statements, 4 transfers awaiting verification and 4 shortlisted problems. Payment proof has already been submitted for every registration.
+- [ ] Choose Review payments, open Aster Motion and select Verified. Try saving without the checkbox. Confirm the check, save, then check the verification queue drops to three.
 - [ ] Flag a payment without notes. Add a reason and try again.
 - [ ] Open Aster Motion under Industries. Shortlist PS-101. Check PS-102 is still pending.
-- [ ] Filter statements by domain and status. Try a search with no matches, clear filters and export a selection. CSV includes every matching page.
+- [ ] Filter statements by domain and status. Try a search with no matches, clear filters and export a selection. Compare the Excel workbook, Word report and CSV against all matching pages. Problem exports include the brief and outcome.
 - [ ] Preview and download a sample brief or payment acknowledgement from Documents.
 - [ ] Check Activity log and reload. Confirm the latest decisions remain, then reset sample data.
-- [ ] Try keyboard navigation, Escape to dismiss details, the phone menu and dark mode.
+- [ ] Try keyboard navigation, Escape to dismiss details and the phone menu. Collapse the desktop sidebar and switch to dark mode. Both choices should survive a reload.
 
 Run `node --test tests/*.test.mjs`, `npm run lint`, `npx tsc --noEmit -p tsconfig.app.json` and `npm run build` before review. Production authentication, authorization and protected file access must be implemented before using live data.

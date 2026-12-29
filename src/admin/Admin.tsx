@@ -15,7 +15,8 @@ import {
   Search,
   Moon,
   Sun,
-  Download,
+  PanelLeftClose,
+  PanelLeftOpen,
   CalendarDays,
   FileCheck2,
   Clock3,
@@ -26,16 +27,8 @@ import {
   Check,
 } from "lucide-react";
 import logo from "@/assets/avinyathon-2027.svg";
-import {
-  seed,
-  review,
-  csv,
-  paymentStates,
-  problemStates,
-  type Registration,
-  type Workspace,
-} from "./model";
-import { download } from "./download";
+import { seed, review, paymentStates, problemStates, type Registration, type Workspace } from "./model";
+import { ExportMenu } from "./ExportMenu";
 import { ReviewPanel, type Selection } from "./ReviewPanel";
 import "./admin.css";
 
@@ -51,14 +44,25 @@ const descriptions = [
   "Review industry registrations and follow up on pending decisions.",
   "Open a registration to see its contact, statements and payment.",
   "Review each submission independently and record screening decisions.",
-  "Check each transfer and record its verification status.",
+  "Proof received for every registration. Check each transfer against the bank statement.",
   "Open sample payment proofs and supporting briefs for review.",
   "Review changes saved in this browser.",
 ];
 const key = "avinyathon.demo.2027.v1";
 function initial() {
   try {
-    return (JSON.parse(localStorage.getItem(key)) as Workspace) || seed();
+    const previous = JSON.parse(localStorage.getItem(key));
+    if (!previous) return seed();
+    for (const registration of previous.registrations) {
+      if (registration.payment === "Pending") registration.payment = "Awaiting verification";
+    }
+    for (const entry of previous.activity) {
+      if (entry.action.startsWith("Payment ·"))
+        entry.action = entry.action
+          .replace("Payment ·", "Payment verification ·")
+          .replaceAll("Pending", "Awaiting verification");
+    }
+    return previous as Workspace;
   } catch {
     return seed();
   }
@@ -84,7 +88,28 @@ type Row = {
 function statusClass(status: string) {
   if (["Verified", "Shortlisted"].includes(status)) return "green";
   if (["Rejected", "Flagged", "Clarification"].includes(status)) return "red";
-  return status === "Pending" ? "amber" : "indigo";
+  return ["Pending", "Awaiting verification"].includes(status) ? "amber" : "indigo";
+}
+function usePreference(name: string) {
+  const preference = key + "." + name;
+  const [value, set] = useState(() => {
+    try {
+      return localStorage.getItem(preference) === "true";
+    } catch {
+      return false;
+    }
+  });
+  return [
+    value,
+    () => {
+      try {
+        localStorage.setItem(preference, String(!value));
+      } catch {
+        /* Keep in memory */
+      }
+      set(!value);
+    },
+  ] as const;
 }
 function Sidebar({ pending, reset, close }: { pending: number; reset: () => void; close?: () => void }) {
   return (
@@ -102,9 +127,9 @@ function Sidebar({ pending, reset, close }: { pending: number; reset: () => void
       </div>
       <div className="navTitle">Workspace</div>
       {pages.map(([id, label, Icon]) => (
-        <NavLink end key={id} to={path(id)} onClick={close}>
+        <NavLink aria-label={label} title={label} end key={id} to={path(id)} onClick={close}>
           <Icon />
-          {label}
+          <span>{label}</span>
           {id === "payments" && pending > 0 && <b>{pending}</b>}
         </NavLink>
       ))}
@@ -115,16 +140,18 @@ function Sidebar({ pending, reset, close }: { pending: number; reset: () => void
         </strong>
         <p>Sample records only. Changes stay in this browser.</p>
         <button
+          title="Reset sample data"
+          aria-label="Reset sample data"
           onClick={() => {
             close?.();
             reset();
           }}
         >
-          <RotateCcw /> Reset sample data
+          <RotateCcw /> <span>Reset sample data</span>
         </button>
       </div>
-      <Link to="/" className="site">
-        Public website <ArrowUpRight />
+      <Link to="/" className="site" title="Public website" aria-label="Public website">
+        <span>Public website</span> <ArrowUpRight />
       </Link>
     </div>
   );
@@ -134,7 +161,8 @@ export default function Admin() {
   const { section = "overview" } = useParams();
   const [params, setParams] = useSearchParams();
   const [data, setData] = useState(initial);
-  const [dark, setDark] = useState(false);
+  const [dark, toggleDark] = usePreference("dark");
+  const [compact, toggleCompact] = usePreference("compact");
   const [storageError, setStorageError] = useState(false);
   const [selection, open] = useState<Selection | null>(null);
   const [message, notify] = useState("");
@@ -180,11 +208,11 @@ export default function Admin() {
   if (index < 0) return <Navigate replace to="/admin" />;
   const title = pages[index][1];
   const all = regs.flatMap((r) => r.problems);
-  const pending = regs.filter((r) => r.payment === "Pending").length;
+  const pending = regs.filter((r) => r.payment === "Awaiting verification").length;
   const cards = [
     ["Industries", regs.length, Building2, "industries", "indigo"],
     ["Statements", all.length, ClipboardList, "problems", "blue"],
-    ["Pending payments", pending, Clock3, "payments?status=Pending", "amber"],
+    ["Awaiting verification", pending, Clock3, "payments?status=Awaiting%20verification", "amber"],
     [
       "Shortlisted",
       all.filter((p) => p.status === "Shortlisted").length,
@@ -232,6 +260,7 @@ export default function Admin() {
   const query = params.get("q") || "",
     status = params.get("status") || "",
     domain = params.get("domain") || "";
+  const filter = payments && status === "Pending" ? "Awaiting verification" : status;
   const order = params.get("sort") || "Newest";
   function change(k: string, v: string) {
     const next = new URLSearchParams(params);
@@ -243,7 +272,7 @@ export default function Admin() {
   const filtered = rows.filter(
     ({ r, title, sub, status: s, detail }) =>
       overview ||
-      ((!status || s === status) &&
+      ((!filter || s === filter) &&
         (!domain || sub.endsWith(" · " + domain)) &&
         [r.company, r.contact, r.id, r.utr, r.email, title, sub, detail]
           .join(" ")
@@ -258,7 +287,7 @@ export default function Admin() {
   const visible = filtered.slice((page - 1) * limit, page * limit);
   const companyFirst = !problems && !docs && !activity;
   const headings = companyFirst
-    ? ["Industry", "Reference", payments ? "UTR" : "Statements", "Registered", "Payment"]
+    ? ["Industry", "Reference", payments ? "UTR" : "Statements", "Registered", "Verification"]
     : [
         activity ? "Event" : docs ? "Document" : "Problem statement",
         "Industry",
@@ -284,19 +313,29 @@ export default function Admin() {
             : date(row.date),
         ];
   }
-  function exportTable() {
-    download(
-      "avinyathon-" + section + ".csv",
-      csv([
-        ["Registration", ...headings, "Details"],
-        ...filtered.map((row) => [row.r.id, ...cells(row), row.sub]),
-      ]),
-      "text/csv",
-    );
+  function reportRows() {
+    if (problems)
+      return [
+        [
+          "Problem ID",
+          "Problem statement",
+          "Industry",
+          "Domain",
+          "Screening",
+          "Description",
+          "Expected outcome",
+        ],
+        ...filtered.map((row) => {
+          const p = row.r.problems.find((item) => item.id === row.tab)!;
+          return [p.id, p.title, row.r.company, p.domain, p.status, p.brief, p.outcome];
+        }),
+      ];
+    if (companyFirst) return [[...headings, "Sector"], ...filtered.map((row) => [...cells(row), row.sub])];
+    return [["Registration", ...headings], ...filtered.map((row) => [row.r.id, ...cells(row)])];
   }
   return (
-    <div className={"desk" + (dark ? " night" : "")}>
-      <aside>
+    <div className={"desk" + (dark ? " night" : "") + (compact ? " compact" : "")}>
+      <aside id="desktop-nav">
         <Sidebar pending={pending} reset={reset} />
       </aside>
       <dialog ref={mobile} className="mobileSide" aria-label="Navigation">
@@ -304,6 +343,16 @@ export default function Admin() {
       </dialog>
       <div className="work">
         <header>
+          <button
+            className="square collapseNav"
+            aria-controls="desktop-nav"
+            aria-expanded={!compact}
+            aria-label={compact ? "Expand sidebar" : "Collapse sidebar"}
+            title={compact ? "Expand sidebar" : "Collapse sidebar"}
+            onClick={toggleCompact}
+          >
+            {compact ? <PanelLeftOpen /> : <PanelLeftClose />}
+          </button>
           <button
             className="hamburger square"
             aria-label="Open menu"
@@ -318,11 +367,7 @@ export default function Admin() {
             <FlaskConical /> Demo
           </span>
           <div className="push" />
-          <button
-            className="square"
-            aria-label={dark ? "Light mode" : "Dark mode"}
-            onClick={() => setDark(!dark)}
-          >
+          <button className="square" aria-label={dark ? "Light mode" : "Dark mode"} onClick={toggleDark}>
             {dark ? <Sun /> : <Moon />}
           </button>
           <div className="profile">
@@ -339,13 +384,17 @@ export default function Admin() {
               <p>{descriptions[index]}</p>
             </div>
             {overview ? (
-              <Link className="primary" to="/admin/payments?status=Pending">
+              <Link className="primary" to="/admin/payments?status=Awaiting%20verification">
                 Review payments <ArrowRight />
               </Link>
             ) : (
-              <button className="primary" disabled={!filtered.length} onClick={exportTable}>
-                <Download /> Export CSV
-              </button>
+              <ExportMenu
+                key={section}
+                title={title}
+                section={section}
+                count={filtered.length}
+                rows={reportRows}
+              />
             )}
           </div>
           {storageError && <p role="alert">Browser storage unavailable. Changes will be lost on reload.</p>}
@@ -460,7 +509,7 @@ export default function Admin() {
                                 <small>{row.sub}</small>
                               </span>
                             </button>
-                          ) : headings[j] === "Payment" || headings[j] === "Status" ? (
+                          ) : headings[j] === "Verification" || headings[j] === "Status" ? (
                             <span className={"pill " + statusClass(v)}>{v}</span>
                           ) : (
                             v || "—"

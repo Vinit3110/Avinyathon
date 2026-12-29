@@ -21,6 +21,7 @@ test("each statement can be reviewed separately without changing payment", () =>
 test("payment approval requires confirmation and exception decisions need reasons", () => {
   const state = seed();
   const { id, problems } = state.registrations[0];
+  assert.equal(state.registrations[0].payment, "Awaiting verification");
   const approve = { kind: "payment", status: "Verified", confirmed: false, note: "" };
   assert.throws(() => review(state, id, approve, time), /Confirm/);
   for (const status of ["Flagged", "Rejected"]) {

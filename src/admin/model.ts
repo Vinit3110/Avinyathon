@@ -1,4 +1,4 @@
-export const paymentStates = ["Pending", "Verified", "Flagged", "Rejected"] as const;
+export const paymentStates = ["Awaiting verification", "Verified", "Flagged", "Rejected"] as const;
 export const problemStates = ["Pending", "In review", "Shortlisted", "Clarification", "Rejected"] as const;
 export type Payment = (typeof paymentStates)[number];
 export type Review = (typeof problemStates)[number];
@@ -139,16 +139,16 @@ export function seed(): Workspace {
   const registrations = companies.map(([company, sector, contact], i): Registration => {
     const payment: Payment = (
       [
-        "Pending",
+        "Awaiting verification",
         "Verified",
         "Flagged",
-        "Pending",
+        "Awaiting verification",
         "Verified",
         "Verified",
-        "Pending",
+        "Awaiting verification",
         "Verified",
         "Verified",
-        "Pending",
+        "Awaiting verification",
       ] as const
     )[i];
     const problems = briefs
@@ -209,7 +209,7 @@ export function review(state: Workspace, id: string, decision: Decision, time: s
     if (decision.status === "Verified" && !decision.confirmed)
       throw new Error("Confirm the bank credit and UTR before verifying.");
     before = current.payment;
-    subject = "Payment";
+    subject = "Payment verification";
     updated = { ...current, payment: decision.status, confirmed: decision.status === "Verified", note };
   } else {
     const problem = current.problems.find((p) => p.id === decision.problemId);

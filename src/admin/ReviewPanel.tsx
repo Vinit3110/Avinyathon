@@ -116,7 +116,7 @@ export function ReviewPanel({ r, tab, close, select, save }: Props) {
               Contact: r.contact,
               Email: r.email,
               Registered: r.date,
-              Payment: r.payment,
+              "Payment verification": r.payment,
             }).map(([k, v]) => (
               <div key={k}>
                 <dt>{k}</dt>
@@ -176,11 +176,15 @@ export function ReviewPanel({ r, tab, close, select, save }: Props) {
                   <dd>{r.utr}</dd>
                 </div>
               </dl>
+              <p>
+                Proof received. Confirm the UTR and full amount against the bank statement before marking
+                this transfer verified.
+              </p>
               <Document r={r} />
             </>
           )}
           <label>
-            Review decision
+            {payment ? "Verification decision" : "Review decision"}
             <select
               value={status}
               onChange={(e) => {
