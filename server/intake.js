@@ -17,7 +17,7 @@ export async function admit(db, ip, now = Date.now()) {
 }
 
 export async function verifyChallenge(env, token, hostname, send = fetch) {
-  if (!env.TURNSTILE_SITE_KEY) return true;
+  if (!env.TURNSTILE_SITE_KEY) return !env.TURNSTILE_SECRET_KEY;
   if (!env.TURNSTILE_SECRET_KEY || typeof token !== "string" || !token || token.length > 2048)
     return false;
   const result = await send("https://challenges.cloudflare.com/turnstile/v0/siteverify", {

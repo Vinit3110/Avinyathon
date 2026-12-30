@@ -660,7 +660,7 @@ const SubmitProblem = () => {
                       </div>
                     </div>
 
-                    {import.meta.env.MODE === "sandbox" ? (
+                    {(import.meta.env.MODE === "sandbox" || import.meta.env.MODE === "staging") ? (
                       <p className="rounded-xl bg-amber-100 p-5 text-amber-950">
                         Test payment only. Use a unique fictional UTR and a sample proof. Do not send money.
                       </p>

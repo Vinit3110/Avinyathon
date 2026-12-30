@@ -156,7 +156,7 @@ export function ExportMenu({ report = false, outreach = false, title, section, c
       const label = outreach
         ? "Faculty visits"
         : report
-          ? import.meta.env.MODE === "sandbox"
+          ? (import.meta.env.MODE === "sandbox" || import.meta.env.MODE === "staging")
             ? "Sandbox report"
             : "Committee report"
           : "Demo report";
@@ -179,7 +179,7 @@ export function ExportMenu({ report = false, outreach = false, title, section, c
           (outreach
             ? "faculty-"
             : report
-              ? import.meta.env.MODE === "sandbox"
+              ? (import.meta.env.MODE === "sandbox" || import.meta.env.MODE === "staging")
                 ? "sandbox-"
                 : "2027-"
               : "demo-") +

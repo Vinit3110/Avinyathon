@@ -1,0 +1,12 @@
+name = "kbt-avinyathon-staging"
+pages_build_output_dir = "./dist"
+compatibility_date = "2026-02-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "avinyathon-staging-db"
+database_id = "a072572b-b9cd-4865-a788-0b7dc31187a8"
+
+[[kv_namespaces]]
+binding = "FILES"
+id = "ea5b38d865f84e0a9233455b044ab7a0"
