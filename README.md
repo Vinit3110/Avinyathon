@@ -17,7 +17,11 @@ Use synthetic records locally. Vite alone serves the UI without the API. Run the
 
 ## Release
 
-The production branch is `launch/industry-2027`. Deployments use Wrangler Direct Upload. Pushing to GitHub alone does not deploy. Verify the target account, bindings, dates, approved bank details and production branch before releasing.
+Start each change on a fresh branch from `launch/industry-2027`. Open a pull request, review the diff and checks, then squash and merge. [GitHub Actions](.github/workflows/deploy.yml) checks pull requests without production credentials. Every push to the launch branch, including a direct push, runs the checks again and deploys the current revision through Wrangler Direct Upload. Keep production deployments on the launch branch.
+
+Restrict the GitHub `production` environment to `launch/industry-2027`. Set environment secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` with Cloudflare Pages Edit access limited to the target account. Review workflow and dependency changes before merging.
+
+Check the Actions run and the [live site](https://kbt-avinyathon-2027.pages.dev/) after merging. If a deployment fails, correct the cause and rerun the failed job on the latest launch commit. To roll back a code change, revert it through a pull request. For an emergency manual deployment during an Actions outage, use a clean checkout of the latest verified launch commit and verify the target account and bindings first.
 
 ```sh
 npm run build
