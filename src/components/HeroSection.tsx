@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
-import hackathonHero from "@/assets/hackathon-hero.jpg";
+import hackathonHero from "@/assets/hackathon-hero.png";
 
 const HeroSection = () => {
   return (
@@ -100,11 +100,9 @@ const HeroSection = () => {
           {/* Right Content - Image */}
           <div className="relative animate-slide-in-right">
             <div className="relative rounded-3xl overflow-hidden shadow-2xl">
-              <img
-                src={hackathonHero}
-                alt="Students collaborating at hackathon"
-                className="w-full h-auto object-cover"
-              />
+              <svg viewBox="98 47 1014 594" role="img" aria-label="Students working together on a wheeled robot with two laptops" className="w-full">
+                <image href={hackathonHero} width="1165" height="676" />
+              </svg>
               {/* Floating Badge */}
               <div className="absolute bottom-6 left-6 glass-card rounded-xl px-4 py-3 flex items-center gap-2">
                 <CheckCircle2 className="w-6 h-6 text-success" />
