@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import logo from "@/assets/avinyathon-2027.svg";
 import type { Registration } from "./model";
+import type { LoadDocument } from "./PrivateDocument";
 import Admin from "./Admin";
 
 type Identity = {
@@ -19,7 +20,11 @@ declare global {
 }
 
 type Page = { email: string; expires: number; registrations: Registration[]; next: string | null };
-export type Session = Omit<Page, "next"> & { logout: () => void; refresh: () => void };
+export type Session = Omit<Page, "next"> & {
+  logout: () => void;
+  loadDocument: LoadDocument;
+  refresh: () => void;
+};
 
 function Login({ signIn }: { signIn: (value: string) => void }) {
   const button = useRef<HTMLDivElement>(null);
@@ -135,6 +140,17 @@ export default function Access() {
       <Admin
         session={{
           ...page,
+          async loadDocument(id, slot, signal) {
+            const res = await fetch("/api/admin/document?" + new URLSearchParams({ id, slot }), {
+              headers: { Authorization: "Bearer " + token },
+              signal,
+              cache: "no-store",
+              redirect: "error",
+            });
+            if (res.status === 401 || res.status === 403) logout("Access expired. Sign in again.");
+            if (!res.ok) throw Error();
+            return res.blob();
+          },
           logout: () => logout(),
           refresh: () => {
             setPage(null);

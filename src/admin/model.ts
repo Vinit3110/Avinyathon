@@ -19,6 +19,7 @@ export type Registration = {
   company: string;
   contact: string;
   email: string;
+  proof?: boolean;
   phone?: string;
   website?: string;
   amount?: number | null;

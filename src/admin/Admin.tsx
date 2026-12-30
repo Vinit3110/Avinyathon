@@ -141,7 +141,7 @@ function Sidebar({
         )}
       </div>
       <div className="navTitle">Workspace</div>
-      {pages.slice(0, live ? 4 : pages.length).map(([id, label, Icon]) => (
+      {pages.slice(0, live ? 5 : pages.length).map(([id, label, Icon]) => (
         <NavLink aria-label={label} title={label} end key={id} to={path(id, live)} onClick={close}>
           <Icon />
           <span>{label}</span>
@@ -228,7 +228,7 @@ export default function Admin({ session }: { session?: Session }) {
     commit(seed(), "Sample data restored");
     setParams({});
   }
-  if (index < 0 || (live && index > 3)) return <Navigate replace to={path("overview", live)} />;
+  if (index < 0 || (live && index > 4)) return <Navigate replace to={path("overview", live)} />;
   const title = pages[index][1];
   const all = regs.flatMap((r) => r.problems);
   const pending = regs.filter((r) => r.payment === "Awaiting verification").length;
@@ -258,7 +258,13 @@ export default function Admin({ session }: { session?: Session }) {
       }))
     : regs.flatMap((r) => {
         const base = { r, date: r.date, detail: "" };
-        const proofs = { ...base, title: "Payment proof", sub: r.id, tab: "Payment", status: r.payment };
+        const proofs = {
+          ...base,
+          title: "Payment proof",
+          sub: r.id,
+          tab: "Payment",
+          status: live ? "Payment" : r.payment,
+        };
         const items = r.problems
           .filter((p) => !docs || p.attachment)
           .map((p) => ({
@@ -266,10 +272,10 @@ export default function Admin({ session }: { session?: Session }) {
             title: docs ? "Brief · " + p.title : p.title,
             sub: p.id + " · " + p.domain,
             tab: p.id,
-            status: live ? p.domain : p.status,
+            status: live ? (docs ? "Statement" : p.domain) : p.status,
             detail: p.note,
           }));
-        if (docs) return [proofs, ...items];
+        if (docs) return live && !r.proof ? items : [proofs, ...items];
         if (problems) return items;
         return [
           {
@@ -320,7 +326,7 @@ export default function Admin({ session }: { session?: Session }) {
     : [
         activity ? "Event" : docs ? "Document" : "Problem statement",
         "Industry",
-        activity ? "Note" : live ? "Domain" : "Status",
+        activity ? "Note" : live ? (docs ? "Type" : "Domain") : "Status",
         activity ? "Time (IST)" : "Registered",
       ];
   function cells(row: Row) {
@@ -441,6 +447,7 @@ export default function Admin({ session }: { session?: Session }) {
                       "Open a registration to see its contact, statements and payment.",
                       "Browse submitted problem statements by domain.",
                       "View transfer references and verification status.",
+                      "Open a registration to view its private payment proof or statement attachment.",
                     ][index]
                   : descriptions[index]}
               </p>
@@ -508,7 +515,7 @@ export default function Admin({ session }: { session?: Session }) {
                     ))}
                   </select>
                 )}
-                {!activity && !(live && problems) && (
+                {!activity && !(live && (problems || docs)) && (
                   <select
                     aria-label="Status"
                     value={status}
@@ -656,6 +663,7 @@ export default function Admin({ session }: { session?: Session }) {
       {selected && (
         <ReviewPanel
           readOnly={live}
+          loadDocument={session?.loadDocument}
           key={selection.tab}
           r={selected}
           tab={selection.tab}

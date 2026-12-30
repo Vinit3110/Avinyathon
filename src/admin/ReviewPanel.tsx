@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { PrivateDocument, type LoadDocument } from "./PrivateDocument";
 import { Download, FileText, X } from "lucide-react";
 import { download } from "./download";
 import { feeLabel } from "@/lib/submission";
@@ -40,6 +41,7 @@ function Document({ r, p }: { r: Registration; p?: Problem }) {
 }
 
 type Props = {
+  loadDocument?: LoadDocument;
   readOnly: boolean;
   r: Registration;
   tab: string;
@@ -47,7 +49,7 @@ type Props = {
   select: (tab: string) => void;
   save: (decision: Decision) => void;
 };
-export function ReviewPanel({ readOnly, r, tab, close, select, save }: Props) {
+export function ReviewPanel({ loadDocument, readOnly, r, tab, close, select, save }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const problem = r.problems.find((p) => p.id === tab);
   const [status, setStatus] = useState<string>(problem?.status || r.payment);
@@ -154,6 +156,15 @@ export function ReviewPanel({ readOnly, r, tab, close, select, save }: Props) {
               <p>{problem.audience}</p>
               <h4>Expected outcome</h4>
               <p>{problem.outcome}</p>
+              {loadDocument && problem.attachment ? (
+                <PrivateDocument
+                  id={r.id}
+                  slot={"resource" + r.problems.indexOf(problem)}
+                  load={loadDocument}
+                />
+              ) : (
+                <p>No attachment supplied.</p>
+              )}
               {problem.resources && (
                 <>
                   <h4>Resources</h4>
@@ -183,7 +194,11 @@ export function ReviewPanel({ readOnly, r, tab, close, select, save }: Props) {
                   </div>
                 ))}
               </dl>
-              <p>Payment proofs are private. Verification changes are disabled.</p>
+              {loadDocument && r.proof ? (
+                <PrivateDocument id={r.id} slot="proof" load={loadDocument} />
+              ) : (
+                <p>Payment proof unavailable.</p>
+              )}
             </>
           )}
         </div>

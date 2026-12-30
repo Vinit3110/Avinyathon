@@ -1,4 +1,5 @@
 import { createRemoteJWKSet, jwtVerify, errors } from "jose";
+import { readDocument } from "./documents.js";
 import { readRegistrations } from "./registrations.js";
 
 const googleKeys = createRemoteJWKSet(new URL("https://www.googleapis.com/oauth2/v3/certs"));
@@ -33,7 +34,10 @@ export function adminConfig({ request, env }) {
     : reply(503, { error: "Admin sign-in is not configured" });
 }
 
-export async function adminRequest({ request, env }, keys = googleKeys) {
+export const adminRequest = (context, keys) => authorized(context, keys, false);
+export const documentRequest = (context, keys) => authorized(context, keys, true);
+
+async function authorized({ request, env }, keys = googleKeys, document) {
   if (request.method !== "GET") return reply(405, { error: "Read only" });
   const config = settings(env);
   if (!config) return reply(503, { error: "Admin sign-in is not configured" });
@@ -64,6 +68,10 @@ export async function adminRequest({ request, env }, keys = googleKeys) {
     return reply(503, { error: "Identity service unavailable" });
   }
   try {
+    if (document)
+      return (
+        (await readDocument(env, new URL(request.url))) ?? reply(404, { error: "Document unavailable" })
+      );
     return reply(200, { ...user, ...(await readRegistrations(env.DB, new URL(request.url))) });
   } catch {
     return reply(503, { error: "Registrations unavailable" });

@@ -128,3 +128,52 @@ test("read-only registration list uses intake schema, stable paging and explicit
   assert.deepEqual(last.registrations[0].problems, []);
   db.close();
 });
+
+test("private files require an approved account and a matching registration slot", async () => {
+  const { documentRequest } = await import("../server/admin.js");
+  const id = crypto.randomUUID();
+  const prefix = crypto.randomUUID();
+  const proof = prefix + "/proof.png";
+  const brief = prefix + "/resource1.pdf";
+  const files = JSON.stringify({ proof, resource0: proof, resource1: brief });
+  let reads = 0;
+  const bindings = {
+    ...env,
+    DB: {
+      prepare(sql) {
+        assert.match(sql, /^SELECT files FROM registrations WHERE id = \?$/);
+        reads++;
+        return { bind: value => ({ first: () => value === id ? { files } : null }) };
+      }
+    },
+    FILES: {
+      get(key, mode) {
+        assert.equal(mode, "stream");
+        assert.ok(key === proof || key === brief);
+        return new Blob(["example"]).stream();
+      }
+    }
+  };
+  const get = (credential, slot = "proof", registration = id, method = "GET") => {
+    const ctx = context(credential, method, new URLSearchParams({ id: registration, slot }));
+    return documentRequest({ ...ctx, env: bindings }, publicKey);
+  };
+  const approved = await token();
+  assert.equal((await get(undefined)).status, 401);
+  assert.equal((await get(await token({ email: "other@gmail.com" }))).status, 403);
+  assert.equal((await get(await token({ exp: now - 10 }))).status, 401);
+  assert.equal((await get(approved, "proof", id, "POST")).status, 405);
+  assert.equal((await get(approved, proof)).status, 404);
+  assert.equal(reads, 0);
+  assert.equal((await get(approved, "proof", crypto.randomUUID())).status, 404);
+  assert.equal((await get(approved, "resource0")).status, 404);
+  for (const [slot, type] of [["proof", "image/png"], ["resource1", "application/pdf"]]) {
+    const result = await get(approved, slot);
+    assert.equal(result.status, 200);
+    assert.equal(result.headers.get("Content-Type"), type);
+    assert.match(result.headers.get("Cache-Control"), /no-store/);
+    assert.equal(await result.text(), "example");
+  }
+  bindings.FILES.get = () => null;
+  assert.equal((await get(approved)).status, 404);
+});

@@ -14,3 +14,8 @@ binding = "DB"
 database_name = "avinyathon-2027"
 database_id = "96684e5d-a87f-4454-b88b-e97f76f490cb"
 remote = true
+
+[[kv_namespaces]]
+binding = "FILES"
+id = "09b191ad9bff439e81c0da6f86f84ad8"
+remote = true

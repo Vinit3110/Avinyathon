@@ -1,6 +1,8 @@
+import { documentIndex } from "./documents.js";
 const text = (value) => (typeof value === "string" ? value : "");
 
 function registration(row) {
+  const files = documentIndex(row.files);
   let data;
   try {
     data = JSON.parse(row.details);
@@ -10,6 +12,7 @@ function registration(row) {
   const items = Array.isArray(data?.problems) ? data.problems : [];
   const problems = items.map((item, index) => ({
     id: "PS " + (index + 1),
+    attachment: !!files["resource" + index],
     domain: text(item?.domain),
     title: text(item?.problemTitle) || "Untitled statement",
     brief: text(item?.problemDescription),
@@ -25,6 +28,7 @@ function registration(row) {
       ["rejected", "Rejected"],
     ]).get(row.status.toLowerCase()) ?? "Unknown";
   return {
+    proof: !!files.proof,
     id: row.id,
     company: row.company,
     email: row.email,
@@ -43,7 +47,7 @@ function registration(row) {
 export async function readRegistrations(db, url) {
   const before = url.searchParams.get("before");
   const id = url.searchParams.get("id");
-  const query = db.prepare(`SELECT id, created_at, company, email, utr, status, details
+  const query = db.prepare(`SELECT id, created_at, company, email, utr, status, details, files
     FROM registrations
     WHERE (?1 IS NULL OR (created_at, id) < (?1, ?2))
     ORDER BY created_at DESC, id DESC LIMIT 51`);
