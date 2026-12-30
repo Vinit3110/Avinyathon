@@ -1,0 +1,21 @@
+# Loopback only. Never deploy this test worker.
+name = "avinyathon-registration-sandbox"
+main = "server/registration-sandbox.js"
+compatibility_date = "2026-02-01"
+
+[assets]
+directory = "./.wrangler/registration-ui"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "registrations-sandbox"
+database_id = "00000000-0000-4000-8000-000000000041"
+remote = false
+
+[[kv_namespaces]]
+binding = "FILES"
+id = "00000000000000000000000000000041"
+remote = false
