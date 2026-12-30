@@ -284,7 +284,7 @@ const SubmitProblem = () => {
     <p className="font-mono my-6">{receipt}</p>
     <a href="/contact" className="text-primary underline">Contact the organizers</a>
   </main><Footer/></>;
-  if (!intakeOpen()) return <><Header/><Navbar/><main className="p-10 text-center">
+  if (import.meta.env.MODE !== "sandbox" && !intakeOpen()) return <><Header/><Navbar/><main className="p-10 text-center">
     <h1 className="text-2xl font-bold">Industry submissions are closed</h1>
     <p>The submission window runs from 21 December 2026 through 20 January 2027 (IST).</p>
     <a href="/contact" className="underline">Contact the organizers</a>
@@ -660,42 +660,46 @@ const SubmitProblem = () => {
                       </div>
                     </div>
 
-                    {/* Bank Details */}
-                    <div className="bg-muted/50 rounded-xl p-6">
-                      <h3 className="text-lg font-heading font-bold mb-4 text-foreground flex items-center gap-2">
-                        <CreditCard className="w-5 h-5 text-primary" />
-                        Bank Transfer Details
-                      </h3>
-                      <div className="bg-background rounded-lg p-5 border border-border space-y-3">
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                          <div className="space-y-1">
-                            <p className="text-sm text-muted-foreground">Account Number</p>
-                            <p className="font-semibold text-foreground font-mono">99907771230011</p>
-                          </div>
-                          <div className="space-y-1">
-                            <p className="text-sm text-muted-foreground">Customer Name</p>
-                            <p className="font-semibold text-foreground text-sm">PRIN MVPS KBGT COLLEGE OF ENGINEERING</p>
-                          </div>
-                          <div className="space-y-1">
-                            <p className="text-sm text-muted-foreground">IFSC Code</p>
-                            <p className="font-semibold text-foreground font-mono">HDFC0001241</p>
-                          </div>
-                          <div className="space-y-1">
-                            <p className="text-sm text-muted-foreground">Branch Name</p>
-                            <p className="font-semibold text-foreground">PRODUCTIVITY HOUSE</p>
-                          </div>
-                          <div className="space-y-1">
-                            <p className="text-sm text-muted-foreground">Branch Code</p>
-                            <p className="font-semibold text-foreground font-mono">1241</p>
-                          </div>
-                          <div className="space-y-1">
-                            <p className="text-sm text-muted-foreground">Type of Account</p>
-                            <p className="font-semibold text-foreground">145 - SAVINGS ACCOUNT - TRUST</p>
+                    {import.meta.env.MODE === "sandbox" ? (
+                      <p className="rounded-xl bg-amber-100 p-5 text-amber-950">
+                        Test payment only. Use a unique fictional UTR and a sample proof. Do not send money.
+                      </p>
+                    ) : (
+                      <div className="bg-muted/50 rounded-xl p-6">
+                        <h3 className="text-lg font-heading font-bold mb-4 text-foreground flex items-center gap-2">
+                          <CreditCard className="w-5 h-5 text-primary" />
+                          Bank Transfer Details
+                        </h3>
+                        <div className="bg-background rounded-lg p-5 border border-border space-y-3">
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div className="space-y-1">
+                              <p className="text-sm text-muted-foreground">Account Number</p>
+                              <p className="font-semibold text-foreground font-mono">99907771230011</p>
+                            </div>
+                            <div className="space-y-1">
+                              <p className="text-sm text-muted-foreground">Customer Name</p>
+                              <p className="font-semibold text-foreground text-sm">PRIN MVPS KBGT COLLEGE OF ENGINEERING</p>
+                            </div>
+                            <div className="space-y-1">
+                              <p className="text-sm text-muted-foreground">IFSC Code</p>
+                              <p className="font-semibold text-foreground font-mono">HDFC0001241</p>
+                            </div>
+                            <div className="space-y-1">
+                              <p className="text-sm text-muted-foreground">Branch Name</p>
+                              <p className="font-semibold text-foreground">PRODUCTIVITY HOUSE</p>
+                            </div>
+                            <div className="space-y-1">
+                              <p className="text-sm text-muted-foreground">Branch Code</p>
+                              <p className="font-semibold text-foreground font-mono">1241</p>
+                            </div>
+                            <div className="space-y-1">
+                              <p className="text-sm text-muted-foreground">Type of Account</p>
+                              <p className="font-semibold text-foreground">145 - SAVINGS ACCOUNT - TRUST</p>
+                            </div>
                           </div>
                         </div>
                       </div>
-                    </div>
-
+                    )}
                     {/* Transaction ID */}
                     <div className="space-y-2">
                       <Label htmlFor="transactionId">Transaction ID *</Label>

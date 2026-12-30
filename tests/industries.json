@@ -1,0 +1,146 @@
+[
+  [
+    "Satmala Precision Works",
+    "Anaya Patil",
+    "pending",
+    "png",
+    [
+      "Automation",
+      "Detect worn cutting tools",
+      "Operators currently inspect drill bits at the end of each shift. Detect tool wear earlier using vibration signals from a CNC spindle.",
+      "Alert operators before defects occur and track false alarms across three shifts."
+    ],
+    [
+      "Maintenance",
+      "Plan service around production",
+      "Service teams schedule maintenance manually across four machining centres. Account for shift changes and urgent batches.",
+      "Produce a weekly plan that highlights downtime and conflicting jobs."
+    ]
+  ],
+  [
+    "Godavari Cold Chain",
+    "Rohan Shah",
+    "verified",
+    "pdf",
+    [
+      "Hardware",
+      "Track temperature during delivery",
+      "Insulated vans lose connectivity between collection points and the warehouse. Record temperature locally during these gaps.",
+      "Sync trip logs on arrival and highlight temperature excursions above the agreed limit."
+    ]
+  ],
+  [
+    "Aster Orchard Systems",
+    "Tejas Deshmukh",
+    "flagged",
+    "jpg",
+    [
+      "Software",
+      "Trace fruit crates from farm to packhouse",
+      "Paper labels are often misplaced during grading. Track crates by lot number through collection, grading and dispatch.",
+      "Allow staff to trace a dispatched crate back to its grower and packing date."
+    ]
+  ],
+  [
+    "Triveni Loom Studio",
+    "Neha Rao",
+    "pending",
+    "webp",
+    [
+      "Design",
+      "Improve workstation ergonomics",
+      "Review repetitive movement during hand packing and redesign the position of bins and labels.",
+      "Deliver an adjustable workstation layout for operators of different heights."
+    ],
+    [
+      "Graphics",
+      "Illustrate fabric inspection steps",
+      "Small weaving defects are difficult to describe in a text-only guide. Create picture-based instructions for new operators.",
+      "Produce a printable defect guide and demonstrate recognition with five examples."
+    ]
+  ],
+  [
+    "Westridge Pumps",
+    "Kabir Joshi",
+    "rejected",
+    "pdf",
+    [
+      "Maintenance",
+      "Identify seal failure in irrigation pumps",
+      "Leaks are discovered during scheduled inspections. Use pressure and flow measurements to flag likely seal failure.",
+      "Rank pumps by inspection urgency and explain the reason for each alert."
+    ]
+  ],
+  [
+    "Sahyadri Pack Lab",
+    "Asha More",
+    "verified",
+    "png",
+    [
+      "Automation",
+      "Count cartons on a moving belt",
+      "Overlapping cartons cause count errors during high-volume dispatch. Evaluate a camera or sensor-based counting system.",
+      "Compare automatic and manual counts and report missed cartons."
+    ],
+    [
+      "Software",
+      "Reconcile daily dispatch data",
+      "Dispatch staff reconcile monthly orders against handwritten loading sheets. Validate partial loads and duplicate references.",
+      "Generate a daily mismatch report with clear follow-up actions."
+    ]
+  ],
+  [
+    "Copperleaf Foods",
+    "Reva Kulkarni",
+    "pending",
+    "jpg",
+    [
+      "Hardware",
+      "Monitor water use in wash cycles",
+      "Meter water usage at two stages of the processing line and detect unexpected continuous flow.",
+      "Build a working prototype and a shift-level water usage summary."
+    ]
+  ],
+  [
+    "Nandini Mobility Lab",
+    "Ishaan Singh",
+    "verified",
+    "webp",
+    [
+      "Design",
+      "Design a compact service trolley",
+      "Technicians move tools across narrow assembly aisles. Design a trolley with safe braking and accessible tool storage.",
+      "Demonstrate stability and manoeuvrability with a representative load."
+    ]
+  ],
+  [
+    "Riverbend Solar",
+    "Nikhil Kadam",
+    "pending",
+    "png",
+    [
+      "Software",
+      "Predict rooftop solar output",
+      "Use hourly weather data and historic inverter readings to estimate next-day generation for industrial sites.",
+      "Compare a forecast against a baseline and show confidence intervals."
+    ],
+    [
+      "Hardware",
+      "Measure dust accumulation on solar panels",
+      "Monitor output differences between clean and dusty reference cells on an outdoor test rig.",
+      "Recommend a cleaning schedule based on measured losses."
+    ]
+  ],
+  [
+    "Bluehill Logistics",
+    "Maya Jadhav",
+    "pending",
+    "pdf",
+    [
+      "Banking/Sales/Marketing",
+      "Match invoice payments to deliveries",
+      "Customers often pay for multiple consignments in a single transfer. Match remittance details to outstanding invoices.",
+      "Show suggested matches for human review and flag ambiguous payments."
+    ]
+  ]
+]

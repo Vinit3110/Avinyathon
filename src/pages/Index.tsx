@@ -21,7 +21,7 @@ const Index = () => {
         <WhyPartnerSection />
         <HowItWorksSection />
         <SponsorshipSection />
-        <BankDetailsSection />
+        {import.meta.env.MODE !== "sandbox" && <BankDetailsSection />}
         <DomainsSection />
         <TrackRecordSection />
         <PartnershipBenefitsSection />
