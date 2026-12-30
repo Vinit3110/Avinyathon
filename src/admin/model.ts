@@ -6,6 +6,7 @@ export type Problem = {
   id: string;
   domain: string;
   title: string;
+  revision?: number;
   audience?: string;
   resources?: string;
   brief: string;
@@ -20,6 +21,7 @@ export type Registration = {
   contact: string;
   email: string;
   proof?: boolean;
+  revision?: number;
   phone?: string;
   website?: string;
   amount?: number | null;
@@ -31,7 +33,26 @@ export type Registration = {
   confirmed: boolean;
   problems: Problem[];
 };
-export type Entry = { time: string; id: string; company: string; action: string; detail: string };
+export type AccessRights = {
+  role: string;
+  preview: boolean;
+  finance: boolean;
+  screen: boolean;
+  admin: boolean;
+};
+export type Entry = {
+  actor?: string;
+  role?: string;
+  subject?: string;
+  revision?: number;
+  seq?: number;
+  status?: string;
+  time: string;
+  id: string;
+  company: string;
+  action: string;
+  detail: string;
+};
 export type Workspace = { registrations: Registration[]; activity: Entry[] };
 
 const briefs = [

@@ -4,7 +4,7 @@ import { readRegistrations } from "./registrations.js";
 
 const googleKeys = createRemoteJWKSet(new URL("https://www.googleapis.com/oauth2/v3/certs"));
 
-function reply(status, body) {
+export function reply(status, body) {
   return Response.json(body, {
     status,
     headers: {
@@ -39,6 +39,24 @@ export const documentRequest = (context, keys) => authorized(context, keys, true
 
 async function authorized({ request, env }, keys = googleKeys, document) {
   if (request.method !== "GET") return reply(405, { error: "Read only" });
+  const user = await identity({ request, env }, true, keys);
+  if (user instanceof Response) return user;
+  try {
+    if (document)
+      return (
+        (await readDocument(env, new URL(request.url))) ?? reply(404, { error: "Document unavailable" })
+      );
+    return reply(200, {
+      email: user.email,
+      expires: user.expires,
+      ...(await readRegistrations(env.DB, new URL(request.url))),
+    });
+  } catch {
+    return reply(503, { error: "Registrations unavailable" });
+  }
+}
+
+export async function identity({ request, env }, admin, keys = googleKeys) {
   const config = settings(env);
   if (!config) return reply(503, { error: "Admin sign-in is not configured" });
   const token = /^Bearer (\S+)$/i.exec(request.headers.get("Authorization") || "")?.[1];
@@ -60,20 +78,17 @@ async function authorized({ request, env }, keys = googleKeys, document) {
     )
       return reply(401, { error: "Invalid session" });
     const email = payload.email.trim().toLowerCase();
-    if (!config.allowed.includes(email)) return reply(403, { error: "Access denied" });
-    user = { email, expires: Math.min(payload.exp, payload.iat + 3600) * 1000 };
+    if (admin && !config.allowed.includes(email)) return reply(403, { error: "Access denied" });
+    user = {
+      email,
+      sub: payload.sub,
+      hostedDomain: payload.hd,
+      expires: Math.min(payload.exp, payload.iat + 3600) * 1000,
+    };
   } catch (error) {
     if (error instanceof errors.JOSEError && !(error instanceof errors.JWKSTimeout))
       return reply(401, { error: "Invalid session" });
     return reply(503, { error: "Identity service unavailable" });
   }
-  try {
-    if (document)
-      return (
-        (await readDocument(env, new URL(request.url))) ?? reply(404, { error: "Document unavailable" })
-      );
-    return reply(200, { ...user, ...(await readRegistrations(env.DB, new URL(request.url))) });
-  } catch {
-    return reply(503, { error: "Registrations unavailable" });
-  }
+  return user;
 }

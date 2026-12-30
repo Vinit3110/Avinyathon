@@ -1,4 +1,6 @@
-# Admin v0.4 review
+# Read-only admin preview
+
+For V0.9, use the [isolated review sandbox](SANDBOX.md). This older preview connects to the remote database and has no decision or report controls.
 
 The dashboard reads registrations through the Pages API. Google verifies identity. The server checks a private list of approved Gmail accounts on every page of results. Sign-in grants no Gmail inbox access.
 
@@ -37,4 +39,4 @@ Open [the local dashboard](http://localhost:8787/admin). Restart the preview aft
 - [ ] An unapproved account must be denied. If testing with another Google test user, leave that address out of ADMIN_EMAILS.
 - [ ] Stop the local preview. Do not deploy the local configuration.
 
-For a future Pages release, register the exact HTTPS site origin with Google and configure GOOGLE_CLIENT_ID and private ADMIN_EMAILS on Pages alongside the existing DB and FILES bindings. Use the normal Pages configuration. No D1 schema change is required.
+For a future Pages release, register the exact HTTPS site origin with Google and configure GOOGLE_CLIENT_ID and private ADMIN_EMAILS on Pages alongside the existing DB and FILES bindings. Use the normal Pages configuration. The read-only preview needs no schema change. The separate review workflow requires the migration and role settings in [the sandbox guide](SANDBOX.md).

@@ -17,7 +17,7 @@ async function excel(title: string, values: string[][]) {
   return write(
     values.map((row, i) =>
       row.map((value, j) => ({
-        value: i && values[0][j] === "Statements" ? Number(value) : value,
+        value: i && value && ["Statements", "Fee (INR)"].includes(values[0][j]) ? Number(value) : value,
         wrap: true,
         alignVertical: "center" as const,
         backgroundColor: i === 0 ? "#25345F" : i % 2 ? "#FFFFFF" : "#F2F5FC",
@@ -35,7 +35,7 @@ async function excel(title: string, values: string[][]) {
   ).toBlob();
 }
 
-async function word(title: string, [headers, ...records]: string[][]) {
+async function word(title: string, label: string, [headers, ...records]: string[][]) {
   const { Document, Packer, Paragraph, TextRun, Footer, PageNumber, AlignmentType } = await import("docx");
   const generated = new Date().toLocaleDateString("en-GB", {
     timeZone: "Asia/Kolkata",
@@ -57,7 +57,7 @@ async function word(title: string, [headers, ...records]: string[][]) {
                 alignment: AlignmentType.RIGHT,
                 children: [
                   new TextRun({
-                    children: ["Avinyathon 2027   /   Demo data    •    ", PageNumber.CURRENT],
+                    children: ["Avinyathon 2027   /   " + label + "    •    ", PageNumber.CURRENT],
                     color: "64748B",
                     size: 18,
                   }),
@@ -70,7 +70,7 @@ async function word(title: string, [headers, ...records]: string[][]) {
           new Paragraph({
             children: [
               new TextRun({
-                text: "KBT AVINYATHON 2027     /     DEMO REPORT",
+                text: "KBT AVINYATHON 2027     /     " + label.toUpperCase(),
                 bold: true,
                 color: "5445B7",
                 size: 20,
@@ -108,17 +108,15 @@ async function word(title: string, [headers, ...records]: string[][]) {
                       keepLines: true,
                       children: [
                         new TextRun({ text: headers[j] + "   ", bold: true, color: "34435D", size: 21 }),
-                        ...value
-                          .split(/\r?\n/)
-                          .map(
-                            (line, k) =>
-                              new TextRun({
-                                text: line || "—",
-                                break: k ? 1 : 0,
-                                size: 21,
-                                color: "24304A",
-                              }),
-                          ),
+                        ...value.split(/\r?\n/).map(
+                          (line, k) =>
+                            new TextRun({
+                              text: line || "—",
+                              break: k ? 1 : 0,
+                              size: 21,
+                              color: "24304A",
+                            }),
+                        ),
                       ],
                     }),
                   ],
@@ -131,8 +129,15 @@ async function word(title: string, [headers, ...records]: string[][]) {
   return Packer.toBlob(doc);
 }
 
-type Props = { title: string; section: string; count: number; rows: () => string[][] };
-export function ExportMenu({ title, section, count, rows }: Props) {
+type Props = {
+  report?: boolean;
+  outreach?: boolean;
+  title: string;
+  section: string;
+  count: number;
+  rows: () => string[][];
+};
+export function ExportMenu({ report = false, outreach = false, title, section, count, rows }: Props) {
   const menu = useRef<HTMLDetailsElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
@@ -148,14 +153,42 @@ export function ExportMenu({ title, section, count, rows }: Props) {
     setBusy(true);
     setError(false);
     try {
-      const values = rows();
+      const label = outreach
+        ? "Faculty visits"
+        : report
+          ? import.meta.env.MODE === "sandbox"
+            ? "Sandbox report"
+            : "Committee report"
+          : "Demo report";
+      const values = rows().map((row) =>
+        row.map((cell) =>
+          Array.from(String(cell ?? ""))
+            .filter((c) => c >= " " || "\n\t\r".includes(c))
+            .join(""),
+        ),
+      );
       const contents =
         format === "csv"
           ? csv(values)
           : format === "xlsx"
             ? await excel(title, values)
-            : await word(title, values);
-      download("avinyathon-demo-" + section + "." + format, contents, "text/csv");
+            : await word(title, label, values);
+      if (!menu.current) return;
+      download(
+        "avinyathon-" +
+          (outreach
+            ? "faculty-"
+            : report
+              ? import.meta.env.MODE === "sandbox"
+                ? "sandbox-"
+                : "2027-"
+              : "demo-") +
+          section +
+          "." +
+          format,
+        contents,
+        "text/csv",
+      );
     } catch {
       setError(true);
     } finally {

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import logo from "@/assets/avinyathon-2027.svg";
-import type { Registration } from "./model";
+import type { Registration, Entry, Decision, AccessRights } from "./model";
 import type { LoadDocument } from "./PrivateDocument";
 import Admin from "./Admin";
 
@@ -19,14 +19,23 @@ declare global {
   }
 }
 
-type Page = { email: string; expires: number; registrations: Registration[]; next: string | null };
+type Page = {
+  activity?: Entry[];
+  access?: AccessRights;
+  email: string;
+  expires: number;
+  registrations: Registration[];
+  next: string | null;
+};
 export type Session = Omit<Page, "next"> & {
   logout: () => void;
   loadDocument: LoadDocument;
   refresh: () => void;
+  previewAs: (role: string) => void;
+  save: (id: string, subject: string, revision: number, decision: Decision) => Promise<Entry>;
 };
 
-function Login({ signIn }: { signIn: (value: string) => void }) {
+export function Login({ signIn }: { signIn: (value: string) => void }) {
   const button = useRef<HTMLDivElement>(null);
   const [error, fail] = useState("");
   const [loading, setLoading] = useState(true);
@@ -83,13 +92,20 @@ function Login({ signIn }: { signIn: (value: string) => void }) {
   );
 }
 
+const headers = (credential: string, role: string): Record<string, string> => ({
+  Authorization: "Bearer " + credential,
+  ...(role ? { "X-Preview-Role": role } : {}),
+});
+
 export default function Access() {
   const [token, setToken] = useState("");
   const [page, setPage] = useState<Page | null>(null);
   const [error, setError] = useState("");
+  const [role, setRole] = useState("");
   const [version, refresh] = useState(0);
   function logout(message = "") {
     setToken("");
+    setRole("");
     setPage(null);
     setError(message);
     window.google?.accounts.id.disableAutoSelect();
@@ -103,10 +119,11 @@ export default function Access() {
     window.addEventListener("pagehide", clear);
     async function load() {
       const registrations: Registration[] = [];
+      const activity: Entry[] = [];
       let next = "";
       do {
         const res = await fetch("/api/admin/registrations" + next, {
-          headers: { Authorization: "Bearer " + token },
+          headers: headers(token, role),
           cache: "no-store",
           redirect: "error",
           signal: controller.signal,
@@ -118,11 +135,12 @@ export default function Access() {
         const part: Page = await res.json();
         if (controller.signal.aborted) return;
         if (part.expires <= Date.now()) return expire();
+        activity.push(...(part.activity ?? []));
         registrations.push(...part.registrations);
         next = part.next ? "?" + part.next : "";
         if (!next) {
           timer = window.setTimeout(expire, part.expires - Date.now());
-          setPage({ ...part, registrations });
+          setPage({ ...part, registrations, activity: activity.sort((a, b) => b.seq - a.seq) });
         }
       } while (next);
     }
@@ -134,7 +152,7 @@ export default function Access() {
       controller.abort();
       window.clearTimeout(timer);
     };
-  }, [token, version]);
+  }, [token, version, role]);
   if (page)
     return (
       <Admin
@@ -142,7 +160,7 @@ export default function Access() {
           ...page,
           async loadDocument(id, slot, signal) {
             const res = await fetch("/api/admin/document?" + new URLSearchParams({ id, slot }), {
-              headers: { Authorization: "Bearer " + token },
+              headers: headers(token, role),
               signal,
               cache: "no-store",
               redirect: "error",
@@ -150,6 +168,32 @@ export default function Access() {
             if (res.status === 401 || res.status === 403) logout("Access expired. Sign in again.");
             if (!res.ok) throw Error();
             return res.blob();
+          },
+          previewAs(value) {
+            setPage(null);
+            setRole(value);
+            refresh((v) => v + 1);
+          },
+          async save(id, subject, revision, decision) {
+            const res = await fetch("/api/admin/reviews", {
+              method: "POST",
+              headers: { ...headers(token, role), "Content-Type": "application/json" },
+              redirect: "error",
+              cache: "no-store",
+              body: JSON.stringify({
+                id,
+                subject,
+                revision,
+                status: decision.status,
+                note: decision.note,
+                confirmed: decision.kind === "payment" && decision.confirmed,
+              }),
+              signal: AbortSignal.timeout(15000),
+            });
+            if (res.status === 401) logout("Session expired. Sign in again.");
+            const result = await res.json();
+            if (!res.ok) throw Error(result.error || "Save failed. Refresh and try again.");
+            return result;
           },
           logout: () => logout(),
           refresh: () => {

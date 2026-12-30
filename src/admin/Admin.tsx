@@ -89,6 +89,8 @@ type Row = {
   status: string;
   date: string;
   detail: string;
+  actor?: string;
+  role?: string;
 };
 function statusClass(status: string) {
   if (["Verified", "Shortlisted"].includes(status)) return "green";
@@ -121,7 +123,9 @@ function Sidebar({
   reset,
   close,
   live,
+  rights,
 }: {
+  rights?: Session["access"];
   live: boolean;
   pending: number;
   reset: () => void;
@@ -141,13 +145,21 @@ function Sidebar({
         )}
       </div>
       <div className="navTitle">Workspace</div>
-      {pages.slice(0, live ? 5 : pages.length).map(([id, label, Icon]) => (
-        <NavLink aria-label={label} title={label} end key={id} to={path(id, live)} onClick={close}>
-          <Icon />
-          <span>{label}</span>
-          {id === "payments" && pending > 0 && <b>{pending}</b>}
-        </NavLink>
-      ))}
+      {pages
+        .filter(([id]) => {
+          if (!live) return true;
+          if (id === "activity") return rights?.screen || rights?.finance;
+          if (id === "documents") return !rights || rights.screen || rights.finance;
+          if (id === "payments") return !rights || rights.finance;
+          return true;
+        })
+        .map(([id, label, Icon]) => (
+          <NavLink aria-label={label} title={label} end key={id} to={path(id, live)} onClick={close}>
+            <Icon />
+            <span>{label}</span>
+            {id === "payments" && pending > 0 && <b>{pending}</b>}
+          </NavLink>
+        ))}
       <div className="push" />
       {!live && (
         <div className="demo">
@@ -176,11 +188,14 @@ function Sidebar({
 
 export default function Admin({ session }: { session?: Session }) {
   const live = !!session;
+  const rights = session?.access;
+  const canReview = !!rights?.screen;
+  const canVerify = !!rights?.finance;
   const [search, setSearch] = useState("");
   const { section = "overview" } = useParams();
   const [params, setParams] = useSearchParams();
   const [data, setData] = useState<Workspace>(() =>
-    session ? { registrations: session.registrations, activity: [] } : initial(),
+    session ? { registrations: session.registrations, activity: session.activity ?? [] } : initial(),
   );
   const [dark, toggleDark] = usePreference("dark");
   const [compact, toggleCompact] = usePreference("compact");
@@ -228,7 +243,12 @@ export default function Admin({ session }: { session?: Session }) {
     commit(seed(), "Sample data restored");
     setParams({});
   }
-  if (index < 0 || (live && index > 4)) return <Navigate replace to={path("overview", live)} />;
+  if (
+    index < 0 ||
+    (live && activity && !canReview && !canVerify) ||
+    (rights && ((payments && !canVerify) || (docs && !canVerify && !canReview)))
+  )
+    return <Navigate replace to={path("overview", live)} />;
   const title = pages[index][1];
   const all = regs.flatMap((r) => r.problems);
   const pending = regs.filter((r) => r.payment === "Awaiting verification").length;
@@ -249,12 +269,14 @@ export default function Admin({ session }: { session?: Session }) {
   const rows: Row[] = activity
     ? data.activity.map((e) => ({
         r: regs.find((r) => r.id === e.id)!,
-        tab: "Details",
+        tab: e.subject ?? "Details",
         title: e.action,
-        sub: e.id,
+        sub: e.actor ? e.actor + " / " + e.role : e.id,
         status: "",
         date: e.time,
         detail: e.detail,
+        actor: e.actor,
+        role: e.role,
       }))
     : regs.flatMap((r) => {
         const base = { r, date: r.date, detail: "" };
@@ -272,7 +294,7 @@ export default function Admin({ session }: { session?: Session }) {
             title: docs ? "Brief · " + p.title : p.title,
             sub: p.id + " · " + p.domain,
             tab: p.id,
-            status: live ? (docs ? "Statement" : p.domain) : p.status,
+            status: live && docs ? "Statement" : p.status || p.domain,
             detail: p.note,
           }));
         if (docs) return live && !r.proof ? items : [proofs, ...items];
@@ -326,7 +348,7 @@ export default function Admin({ session }: { session?: Session }) {
     : [
         activity ? "Event" : docs ? "Document" : "Problem statement",
         "Industry",
-        activity ? "Note" : live ? (docs ? "Type" : "Domain") : "Status",
+        activity ? "Note" : live && docs ? "Type" : live && !rights ? "Domain" : "Status",
         activity ? "Time (IST)" : "Registered",
       ];
   function cells(row: Row) {
@@ -349,6 +371,103 @@ export default function Admin({ session }: { session?: Session }) {
         ];
   }
   function reportRows() {
+    if (rights) {
+      if (activity)
+        return [
+          ["Industry", "Registration", "Event", "Reviewer", "Role", "Notes", "Time (IST)"],
+          ...filtered.map((row) => [
+            row.r.company,
+            row.r.id,
+            row.title,
+            row.actor ?? "",
+            row.role ?? "",
+            row.detail,
+            cells(row)[3],
+          ]),
+        ];
+      if (problems)
+        return [
+          [
+            "Industry",
+            "Reference",
+            "Statement",
+            "Title",
+            "Domain",
+            "Screening",
+            "Description",
+            "Audience",
+            "Expected outcome",
+            "Resources",
+            "Attachment",
+            "Notes",
+          ],
+          ...filtered.map((row) => {
+            const p = row.r.problems.find((p) => p.id === row.tab)!;
+            return [
+              row.r.company,
+              row.r.id,
+              p.id,
+              p.title,
+              p.domain,
+              p.status,
+              p.brief,
+              p.audience || "",
+              p.outcome,
+              p.resources || "",
+              p.attachment ? "Yes" : "No",
+              p.note,
+            ];
+          }),
+        ];
+      if (payments)
+        return [
+          [
+            "Industry",
+            "Reference",
+            "UTR",
+            "Statements",
+            "Fee (INR)",
+            "Verification",
+            "Notes",
+            "Registered",
+          ],
+          ...filtered.map(({ r }) => [
+            r.company,
+            r.id,
+            r.utr,
+            String(r.problems.length),
+            String(r.amount ?? ""),
+            r.payment,
+            r.note,
+            date(r.date),
+          ]),
+        ];
+      if (!docs)
+        return [
+          [
+            "Industry",
+            "Reference",
+            "Contact",
+            "Email",
+            "Phone",
+            "Website",
+            "Statements",
+            "Registered",
+            "Verification",
+          ],
+          ...filtered.map(({ r }) => [
+            r.company,
+            r.id,
+            r.contact,
+            r.email,
+            r.phone || "",
+            r.website || "",
+            String(r.problems.length),
+            date(r.date),
+            r.payment,
+          ]),
+        ];
+    }
     if (problems)
       return [
         [
@@ -371,10 +490,16 @@ export default function Admin({ session }: { session?: Session }) {
   return (
     <div className={"desk" + (dark ? " night" : "") + (compact ? " compact" : "")}>
       <aside id="desktop-nav">
-        <Sidebar live={live} pending={pending} reset={reset} />
+        <Sidebar rights={rights} live={live} pending={pending} reset={reset} />
       </aside>
       <dialog ref={mobile} className="mobileSide" aria-label="Navigation">
-        <Sidebar live={live} pending={pending} reset={reset} close={() => mobile.current?.close()} />
+        <Sidebar
+          rights={rights}
+          live={live}
+          pending={pending}
+          reset={reset}
+          close={() => mobile.current?.close()}
+        />
       </dialog>
       <div className="work">
         <header>
@@ -401,7 +526,21 @@ export default function Admin({ session }: { session?: Session }) {
           <span className="tag">
             {live ? (
               <>
-                <ShieldCheck /> Read only
+                <ShieldCheck />{" "}
+                {rights?.preview ? (
+                  <select
+                    className="rolePicker"
+                    aria-label="Preview as role"
+                    value={rights.role}
+                    onChange={(e) => session.previewAs(e.target.value)}
+                  >
+                    {["Administrator", "Finance", "Reviewer", "Viewer"].map((role) => (
+                      <option key={role}>{role}</option>
+                    ))}
+                  </select>
+                ) : (
+                  (rights?.role ?? "Read only")
+                )}
               </>
             ) : (
               <>
@@ -432,7 +571,7 @@ export default function Admin({ session }: { session?: Session }) {
             <b>AD</b>
             <div>
               {session?.email || "Demo admin"}
-              <span>Administrator</span>
+              <span>{rights?.role ?? (live ? "Read only" : "Administrator")}</span>
             </div>
           </div>
         </header>
@@ -444,21 +583,36 @@ export default function Admin({ session }: { session?: Session }) {
                 {live
                   ? [
                       "Industry registrations and payment verification status.",
-                      "Open a registration to see its contact, statements and payment.",
-                      "Browse submitted problem statements by domain.",
-                      "View transfer references and verification status.",
+                      rights && !rights.admin
+                        ? "View registration summaries and status. Contact details are restricted."
+                        : "Open a registration to see its contact, statements and payment.",
+                      canReview
+                        ? "Screen each statement independently and record the reason for your decision."
+                        : "Browse submitted problem statements by domain.",
+                      canVerify
+                        ? "Match the UTR and full amount against the bank credit before verifying."
+                        : "View transfer references and verification status.",
                       "Open a registration to view its private payment proof or statement attachment.",
+                      "Review decisions, notes and timestamps for your role. Open an event for its history.",
                     ][index]
                   : descriptions[index]}
               </p>
             </div>
             {overview ? (
-              <Link className="primary" to={path("payments?status=Awaiting%20verification", live)}>
-                {live ? "View payments" : "Review payments"} <ArrowRight />
+              <Link
+                className="primary"
+                to={path(
+                  rights && !canVerify ? "problems" : "payments?status=Awaiting%20verification",
+                  live,
+                )}
+              >
+                {rights && !canVerify ? "View statements" : live ? "View payments" : "Review payments"}{" "}
+                <ArrowRight />
               </Link>
             ) : (
-              !live && (
+              (!live || rights?.admin) && (
                 <ExportMenu
+                  report={!!rights}
                   key={section}
                   title={title}
                   section={section}
@@ -472,7 +626,14 @@ export default function Admin({ session }: { session?: Session }) {
           {overview && (
             <section className="stats">
               {cards.map(([label, n, Icon, url, tone]) => (
-                <Link to={path(url, live)} className="panel" key={label}>
+                <Link
+                  to={path(
+                    rights && !canVerify && url.startsWith("payments") ? "industries" + url.slice(8) : url,
+                    live,
+                  )}
+                  className="panel"
+                  key={label}
+                >
                   <span className={"tile " + tone}>
                     <Icon />
                   </span>
@@ -515,7 +676,7 @@ export default function Admin({ session }: { session?: Session }) {
                     ))}
                   </select>
                 )}
-                {!activity && !(live && (problems || docs)) && (
+                {!activity && !(live && ((!rights && problems) || docs)) && (
                   <select
                     aria-label="Status"
                     value={status}
@@ -597,7 +758,9 @@ export default function Admin({ session }: { session?: Session }) {
             </table>
             {!visible.length && (
               <div className="empty">
-                {live && !regs.length ? (
+                {activity && !rows.length ? (
+                  <h3>No decisions recorded yet</h3>
+                ) : live && !regs.length ? (
                   <h3>No registrations yet</h3>
                 ) : (
                   <>
@@ -662,14 +825,33 @@ export default function Admin({ session }: { session?: Session }) {
       )}
       {selected && (
         <ReviewPanel
-          readOnly={live}
+          readOnly={live && !(selection.tab === "Payment" ? canVerify : canReview)}
+          history={
+            rights
+              ? data.activity.filter((e) => e.id === selected.id && e.subject === selection.tab)
+              : undefined
+          }
           loadDocument={session?.loadDocument}
           key={selection.tab}
           r={selected}
           tab={selection.tab}
           close={() => open(null)}
           select={(tab) => open({ id: selected.id, tab })}
-          save={(decision) => {
+          save={async (decision) => {
+            if (session) {
+              const subject = selection.tab;
+              const item =
+                subject === "Payment" ? selected : selected.problems.find((p) => p.id === subject)!;
+              const entry = await session.save(selected.id, subject, item.revision ?? 0, decision);
+              const updated = review(data, selected.id, decision, entry.time);
+              const record = updated.registrations.find((r) => r.id === selected.id)!;
+              if (subject === "Payment") record.revision = entry.revision;
+              else record.problems.find((p) => p.id === subject)!.revision = entry.revision;
+              setData({ ...updated, activity: [{ ...entry, company: record.company }, ...data.activity] });
+              notify("Review saved");
+              open(null);
+              return;
+            }
             commit(
               review(data, selected.id, decision, new Date().toISOString()),
               "Review saved in this browser",

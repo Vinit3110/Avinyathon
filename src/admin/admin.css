@@ -1074,3 +1074,59 @@
 .desk .privateDoc .line button:disabled {
   opacity: 0.5;
 }
+
+.desk .decisionForm fieldset,
+.desk .auditTrail {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+.desk .decisionForm [role="alert"] {
+  color: #bf4040;
+}
+.desk.night .decisionForm [role="alert"] {
+  color: #ffaaa1;
+}
+.desk .auditTrail article {
+  display: grid;
+  gap: 5px;
+  padding: 14px;
+  background: var(--wash);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.desk .auditTrail small {
+  font-size: 12px;
+  color: var(--sub);
+}
+.desk .tag .rolePicker {
+  width: auto;
+  max-width: 150px;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+  border: none;
+  padding: 4px 0;
+}
+.desk .tag .rolePicker option {
+  background: var(--panel);
+  color: var(--ink);
+}
+@media (max-width: 520px) {
+  .desk header {
+    gap: 5px;
+    padding: 0 8px;
+  }
+  .desk .tag .rolePicker {
+    max-width: 102px;
+  }
+  .desk .tag {
+    padding: 2px 5px;
+  }
+  .desk .tag svg {
+    display: none;
+  }
+}

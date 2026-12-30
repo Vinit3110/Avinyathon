@@ -99,6 +99,7 @@ if (fresh) {
   writeFileSync(pointer, generation);
   console.log("Seeded " + rows.length + " fictional registrations and " + bulk.length + " private files.");
 }
+run("d1 execute DB --local --file reviews.sql");
 if (seedOnly) process.exit(0);
 console.log("Local testing only. Open http://localhost:8787/admin or /submit. Do not pay.");
 run("dev --ip 127.0.0.1 --port 8787 --show-interactive-dev-session=false");
