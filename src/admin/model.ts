@@ -6,6 +6,8 @@ export type Problem = {
   id: string;
   domain: string;
   title: string;
+  audience?: string;
+  resources?: string;
   brief: string;
   outcome: string;
   status: Review;
@@ -17,6 +19,9 @@ export type Registration = {
   company: string;
   contact: string;
   email: string;
+  phone?: string;
+  website?: string;
+  amount?: number | null;
   sector: string;
   date: string;
   utr: string;

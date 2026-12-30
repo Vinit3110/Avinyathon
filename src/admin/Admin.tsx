@@ -25,12 +25,16 @@ import {
   ArrowRight,
   ClipboardList,
   Check,
+  ShieldCheck,
+  LogOut,
+  RefreshCw,
 } from "lucide-react";
 import logo from "@/assets/avinyathon-2027.svg";
 import { seed, review, paymentStates, problemStates, type Registration, type Workspace } from "./model";
 import { ExportMenu } from "./ExportMenu";
 import { ReviewPanel, type Selection } from "./ReviewPanel";
 import "./admin.css";
+import type { Session } from "./Access";
 
 const pages = [
   ["overview", "Overview", LayoutGrid],
@@ -75,7 +79,8 @@ function date(value: string) {
     timeZone: "Asia/Kolkata",
   });
 }
-const path = (id: string) => (id === "overview" ? "/admin" : "/admin/" + id);
+const path = (id: string, live: boolean) =>
+  (live ? "/admin" : "/admin-demo") + (id === "overview" ? "" : "/" + id);
 type Row = {
   r: Registration;
   tab: string;
@@ -111,7 +116,17 @@ function usePreference(name: string) {
     },
   ] as const;
 }
-function Sidebar({ pending, reset, close }: { pending: number; reset: () => void; close?: () => void }) {
+function Sidebar({
+  pending,
+  reset,
+  close,
+  live,
+}: {
+  live: boolean;
+  pending: number;
+  reset: () => void;
+  close?: () => void;
+}) {
   return (
     <div className="sideInner">
       <div className="brand">
@@ -126,30 +141,32 @@ function Sidebar({ pending, reset, close }: { pending: number; reset: () => void
         )}
       </div>
       <div className="navTitle">Workspace</div>
-      {pages.map(([id, label, Icon]) => (
-        <NavLink aria-label={label} title={label} end key={id} to={path(id)} onClick={close}>
+      {pages.slice(0, live ? 4 : pages.length).map(([id, label, Icon]) => (
+        <NavLink aria-label={label} title={label} end key={id} to={path(id, live)} onClick={close}>
           <Icon />
           <span>{label}</span>
           {id === "payments" && pending > 0 && <b>{pending}</b>}
         </NavLink>
       ))}
       <div className="push" />
-      <div className="demo">
-        <strong>
-          <FlaskConical /> Demo workspace
-        </strong>
-        <p>Sample records only. Changes stay in this browser.</p>
-        <button
-          title="Reset sample data"
-          aria-label="Reset sample data"
-          onClick={() => {
-            close?.();
-            reset();
-          }}
-        >
-          <RotateCcw /> <span>Reset sample data</span>
-        </button>
-      </div>
+      {!live && (
+        <div className="demo">
+          <strong>
+            <FlaskConical /> Demo workspace
+          </strong>
+          <p>Sample records only. Changes stay in this browser.</p>
+          <button
+            title="Reset sample data"
+            aria-label="Reset sample data"
+            onClick={() => {
+              close?.();
+              reset();
+            }}
+          >
+            <RotateCcw /> <span>Reset sample data</span>
+          </button>
+        </div>
+      )}
       <Link to="/" className="site" title="Public website" aria-label="Public website">
         <span>Public website</span> <ArrowUpRight />
       </Link>
@@ -157,10 +174,14 @@ function Sidebar({ pending, reset, close }: { pending: number; reset: () => void
   );
 }
 
-export default function Admin() {
+export default function Admin({ session }: { session?: Session }) {
+  const live = !!session;
+  const [search, setSearch] = useState("");
   const { section = "overview" } = useParams();
   const [params, setParams] = useSearchParams();
-  const [data, setData] = useState(initial);
+  const [data, setData] = useState<Workspace>(() =>
+    session ? { registrations: session.registrations, activity: [] } : initial(),
+  );
   const [dark, toggleDark] = usePreference("dark");
   const [compact, toggleCompact] = usePreference("compact");
   const [storageError, setStorageError] = useState(false);
@@ -177,20 +198,22 @@ export default function Admin() {
   const selected = regs.find((r) => r.id === selection?.id);
   useEffect(() => {
     open(null);
+    setSearch("");
   }, [section]);
   useEffect(() => {
     const old = document.title;
-    document.title = "Avinyathon 2027 · Admin preview";
+    document.title = live ? "Avinyathon 2027 · Administration" : "Avinyathon 2027 · Admin preview";
     return () => {
       document.title = old;
     };
-  }, []);
+  }, [live]);
   useEffect(() => {
     if (!message) return;
     const timer = setTimeout(() => notify(""), 3000);
     return () => clearTimeout(timer);
   }, [message]);
   function commit(value: Workspace, text: string) {
+    if (live) return;
     setData(value);
     try {
       localStorage.setItem(key, JSON.stringify(value));
@@ -205,7 +228,7 @@ export default function Admin() {
     commit(seed(), "Sample data restored");
     setParams({});
   }
-  if (index < 0) return <Navigate replace to="/admin" />;
+  if (index < 0 || (live && index > 3)) return <Navigate replace to={path("overview", live)} />;
   const title = pages[index][1];
   const all = regs.flatMap((r) => r.problems);
   const pending = regs.filter((r) => r.payment === "Awaiting verification").length;
@@ -214,10 +237,12 @@ export default function Admin() {
     ["Statements", all.length, ClipboardList, "problems", "blue"],
     ["Awaiting verification", pending, Clock3, "payments?status=Awaiting%20verification", "amber"],
     [
-      "Shortlisted",
-      all.filter((p) => p.status === "Shortlisted").length,
+      live ? "Verified payments" : "Shortlisted",
+      live
+        ? regs.filter((r) => r.payment === "Verified").length
+        : all.filter((p) => p.status === "Shortlisted").length,
       FileCheck2,
-      "problems?status=Shortlisted",
+      live ? "payments?status=Verified" : "problems?status=Shortlisted",
       "green",
     ],
   ] as const;
@@ -241,7 +266,7 @@ export default function Admin() {
             title: docs ? "Brief · " + p.title : p.title,
             sub: p.id + " · " + p.domain,
             tab: p.id,
-            status: p.status,
+            status: live ? p.domain : p.status,
             detail: p.note,
           }));
         if (docs) return [proofs, ...items];
@@ -250,19 +275,23 @@ export default function Admin() {
           {
             ...base,
             title: r.company,
-            sub: r.sector,
+            sub: live ? r.contact : r.sector,
             status: r.payment,
             detail: r.note,
             tab: payments ? "Payment" : "Details",
           },
         ];
       });
-  const query = params.get("q") || "",
+  const query = live ? search : params.get("q") || "",
     status = params.get("status") || "",
     domain = params.get("domain") || "";
   const filter = payments && status === "Pending" ? "Awaiting verification" : status;
   const order = params.get("sort") || "Newest";
   function change(k: string, v: string) {
+    if (live && k === "q") {
+      setSearch(v);
+      v = "";
+    }
     const next = new URLSearchParams(params);
     next.delete("page");
     if (v) next.set(k, v);
@@ -291,7 +320,7 @@ export default function Admin() {
     : [
         activity ? "Event" : docs ? "Document" : "Problem statement",
         "Industry",
-        activity ? "Note" : "Status",
+        activity ? "Note" : live ? "Domain" : "Status",
         activity ? "Time (IST)" : "Registered",
       ];
   function cells(row: Row) {
@@ -336,10 +365,10 @@ export default function Admin() {
   return (
     <div className={"desk" + (dark ? " night" : "") + (compact ? " compact" : "")}>
       <aside id="desktop-nav">
-        <Sidebar pending={pending} reset={reset} />
+        <Sidebar live={live} pending={pending} reset={reset} />
       </aside>
       <dialog ref={mobile} className="mobileSide" aria-label="Navigation">
-        <Sidebar pending={pending} reset={reset} close={() => mobile.current?.close()} />
+        <Sidebar live={live} pending={pending} reset={reset} close={() => mobile.current?.close()} />
       </dialog>
       <div className="work">
         <header>
@@ -364,16 +393,40 @@ export default function Admin() {
             Administration <ChevronRight /> <strong>{title}</strong>
           </div>
           <span className="tag">
-            <FlaskConical /> Demo
+            {live ? (
+              <>
+                <ShieldCheck /> Read only
+              </>
+            ) : (
+              <>
+                <FlaskConical /> Demo
+              </>
+            )}
           </span>
           <div className="push" />
           <button className="square" aria-label={dark ? "Light mode" : "Dark mode"} onClick={toggleDark}>
             {dark ? <Sun /> : <Moon />}
           </button>
+          {session && (
+            <>
+              <button
+                className="square"
+                title="Refresh registrations"
+                aria-label="Refresh registrations"
+                onClick={session.refresh}
+              >
+                <RefreshCw />
+              </button>
+              <button className="square" title="Sign out" aria-label="Sign out" onClick={session.logout}>
+                <LogOut />
+              </button>
+            </>
+          )}
           <div className="profile">
             <b>AD</b>
             <div>
-              Demo admin<span>Administrator</span>
+              {session?.email || "Demo admin"}
+              <span>Administrator</span>
             </div>
           </div>
         </header>
@@ -381,27 +434,38 @@ export default function Admin() {
           <div className="intro">
             <div>
               <h1>{title}</h1>
-              <p>{descriptions[index]}</p>
+              <p>
+                {live
+                  ? [
+                      "Industry registrations and payment verification status.",
+                      "Open a registration to see its contact, statements and payment.",
+                      "Browse submitted problem statements by domain.",
+                      "View transfer references and verification status.",
+                    ][index]
+                  : descriptions[index]}
+              </p>
             </div>
             {overview ? (
-              <Link className="primary" to="/admin/payments?status=Awaiting%20verification">
-                Review payments <ArrowRight />
+              <Link className="primary" to={path("payments?status=Awaiting%20verification", live)}>
+                {live ? "View payments" : "Review payments"} <ArrowRight />
               </Link>
             ) : (
-              <ExportMenu
-                key={section}
-                title={title}
-                section={section}
-                count={filtered.length}
-                rows={reportRows}
-              />
+              !live && (
+                <ExportMenu
+                  key={section}
+                  title={title}
+                  section={section}
+                  count={filtered.length}
+                  rows={reportRows}
+                />
+              )
             )}
           </div>
           {storageError && <p role="alert">Browser storage unavailable. Changes will be lost on reload.</p>}
           {overview && (
             <section className="stats">
               {cards.map(([label, n, Icon, url, tone]) => (
-                <Link to={path(url)} className="panel" key={label}>
+                <Link to={path(url, live)} className="panel" key={label}>
                   <span className={"tile " + tone}>
                     <Icon />
                   </span>
@@ -416,7 +480,7 @@ export default function Admin() {
             {overview ? (
               <div className="line">
                 <h2>Recent registrations</h2>
-                <Link to="/admin/industries">
+                <Link to={path("industries", live)}>
                   View all <ArrowRight />
                 </Link>
               </div>
@@ -444,7 +508,7 @@ export default function Admin() {
                     ))}
                   </select>
                 )}
-                {!activity && (
+                {!activity && !(live && problems) && (
                   <select
                     aria-label="Status"
                     value={status}
@@ -526,8 +590,21 @@ export default function Admin() {
             </table>
             {!visible.length && (
               <div className="empty">
-                <h3>No matching records</h3>
-                <button onClick={() => setParams({})}>Clear filters</button>
+                {live && !regs.length ? (
+                  <h3>No registrations yet</h3>
+                ) : (
+                  <>
+                    <h3>No matching records</h3>
+                    <button
+                      onClick={() => {
+                        setSearch("");
+                        setParams({});
+                      }}
+                    >
+                      Clear filters
+                    </button>
+                  </>
+                )}
               </div>
             )}
             {!overview && (
@@ -578,6 +655,7 @@ export default function Admin() {
       )}
       {selected && (
         <ReviewPanel
+          readOnly={live}
           key={selection.tab}
           r={selected}
           tab={selection.tab}

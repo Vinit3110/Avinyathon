@@ -40,13 +40,14 @@ function Document({ r, p }: { r: Registration; p?: Problem }) {
 }
 
 type Props = {
+  readOnly: boolean;
   r: Registration;
   tab: string;
   close: () => void;
   select: (tab: string) => void;
   save: (decision: Decision) => void;
 };
-export function ReviewPanel({ r, tab, close, select, save }: Props) {
+export function ReviewPanel({ readOnly, r, tab, close, select, save }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const problem = r.problems.find((p) => p.id === tab);
   const [status, setStatus] = useState<string>(problem?.status || r.payment);
@@ -87,7 +88,9 @@ export function ReviewPanel({ r, tab, close, select, save }: Props) {
     >
       <div className="drawerHead">
         <div className="line">
-          <small>{r.id} · Demo record</small>
+          <small>
+            {r.id} · {readOnly ? "Read only" : "Demo record"}
+          </small>
           <button className="square" aria-label="Close details" onClick={() => leave()}>
             <X />
           </button>
@@ -112,10 +115,12 @@ export function ReviewPanel({ r, tab, close, select, save }: Props) {
           <h3>Industry details</h3>
           <dl>
             {Object.entries({
-              Sector: r.sector,
+              ...(readOnly ? { Phone: r.phone, Website: r.website || "—" } : { Sector: r.sector }),
               Contact: r.contact,
               Email: r.email,
-              Registered: r.date,
+              Registered: readOnly
+                ? new Date(r.date).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }) + " IST"
+                : r.date,
               "Payment verification": r.payment,
             }).map(([k, v]) => (
               <div key={k}>
@@ -125,17 +130,62 @@ export function ReviewPanel({ r, tab, close, select, save }: Props) {
             ))}
           </dl>
           <h3>Problem statements ({r.problems.length})</h3>
+          {!r.problems.length && <p>Statement details unavailable.</p>}
           {r.problems.map((p) => (
             <button key={p.id} className="brief" onClick={() => select(p.id)}>
               <small>
-                {p.id} · {p.status}
+                {p.id} · {readOnly ? p.domain : p.status}
               </small>
               {p.title}
             </button>
           ))}
           <button className="primary" onClick={() => select("Payment")}>
-            Review payment
+            {readOnly ? "View payment" : "Review payment"}
           </button>
+        </div>
+      ) : readOnly ? (
+        <div className="drawerBody">
+          {problem ? (
+            <>
+              <small>{problem.domain}</small>
+              <h3>{problem.title}</h3>
+              <p>{problem.brief}</p>
+              <h4>Target audience</h4>
+              <p>{problem.audience}</p>
+              <h4>Expected outcome</h4>
+              <p>{problem.outcome}</p>
+              {problem.resources && (
+                <>
+                  <h4>Resources</h4>
+                  <p>{problem.resources}</p>
+                </>
+              )}
+            </>
+          ) : (
+            <>
+              <dl>
+                {Object.entries({
+                  Verification: r.payment,
+                  UTR: r.utr,
+                  Statements: r.problems.length,
+                  "Registration fee":
+                    r.amount == null
+                      ? "Unavailable"
+                      : r.amount.toLocaleString("en-IN", {
+                          style: "currency",
+                          currency: "INR",
+                          maximumFractionDigits: 0,
+                        }),
+                }).map(([k, v]) => (
+                  <div key={k}>
+                    <dt>{k}</dt>
+                    <dd>{v}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p>Payment proofs are private. Verification changes are disabled.</p>
+            </>
+          )}
         </div>
       ) : (
         <form

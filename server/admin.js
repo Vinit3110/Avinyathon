@@ -1,0 +1,71 @@
+import { createRemoteJWKSet, jwtVerify, errors } from "jose";
+import { readRegistrations } from "./registrations.js";
+
+const googleKeys = createRemoteJWKSet(new URL("https://www.googleapis.com/oauth2/v3/certs"));
+
+function reply(status, body) {
+  return Response.json(body, {
+    status,
+    headers: {
+      "Cache-Control": "private, no-store",
+      "X-Content-Type-Options": "nosniff",
+      "X-Robots-Tag": "noindex",
+      ...(status === 405 ? { Allow: "GET" } : {}),
+    },
+  });
+}
+
+function settings(env) {
+  const clientId = env.GOOGLE_CLIENT_ID?.trim();
+  const allowed = (env.ADMIN_EMAILS || "")
+    .split(",")
+    .map((s) => s.trim().toLowerCase())
+    .filter((s) => /^[a-z0-9.]+@gmail\.com$/.test(s));
+  if (!clientId?.endsWith(".apps.googleusercontent.com") || !allowed.length || !env.DB) return null;
+  return { clientId, allowed };
+}
+
+export function adminConfig({ request, env }) {
+  if (request.method !== "GET") return reply(405, { error: "Read only" });
+  const config = settings(env);
+  return config
+    ? reply(200, { clientId: config.clientId })
+    : reply(503, { error: "Admin sign-in is not configured" });
+}
+
+export async function adminRequest({ request, env }, keys = googleKeys) {
+  if (request.method !== "GET") return reply(405, { error: "Read only" });
+  const config = settings(env);
+  if (!config) return reply(503, { error: "Admin sign-in is not configured" });
+  const token = /^Bearer (\S+)$/i.exec(request.headers.get("Authorization") || "")?.[1];
+  if (!token) return reply(401, { error: "Sign in required" });
+  let user;
+  try {
+    const { payload } = await jwtVerify(token, keys, {
+      issuer: ["https://accounts.google.com", "accounts.google.com"],
+      audience: config.clientId,
+      algorithms: ["RS256"],
+      requiredClaims: ["exp", "iat", "sub", "email"],
+      maxTokenAge: "1h",
+    });
+    if (
+      !payload.sub ||
+      payload.email_verified !== true ||
+      typeof payload.email !== "string" ||
+      (payload.azp && payload.azp !== config.clientId)
+    )
+      return reply(401, { error: "Invalid session" });
+    const email = payload.email.trim().toLowerCase();
+    if (!config.allowed.includes(email)) return reply(403, { error: "Access denied" });
+    user = { email, expires: Math.min(payload.exp, payload.iat + 3600) * 1000 };
+  } catch (error) {
+    if (error instanceof errors.JOSEError && !(error instanceof errors.JWKSTimeout))
+      return reply(401, { error: "Invalid session" });
+    return reply(503, { error: "Identity service unavailable" });
+  }
+  try {
+    return reply(200, { ...user, ...(await readRegistrations(env.DB, new URL(request.url))) });
+  } catch {
+    return reply(503, { error: "Registrations unavailable" });
+  }
+}
