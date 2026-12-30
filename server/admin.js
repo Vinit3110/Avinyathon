@@ -47,6 +47,7 @@ async function authorized({ request, env }, keys = googleKeys, document) {
         (await readDocument(env, new URL(request.url))) ?? reply(404, { error: "Document unavailable" })
       );
     return reply(200, {
+      facultyPortal:env.facultyPilot===true,
       email: user.email,
       expires: user.expires,
       ...(await readRegistrations(env.DB, new URL(request.url))),

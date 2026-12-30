@@ -18,7 +18,7 @@ const input = z
   })
   .strict();
 
-function roleFor(env, email, request, sandbox) {
+export function roleFor(env, email, request, sandbox) {
   // An explicit map restricts any unassigned approved account to viewing.
   const assigned = env.ADMIN_ROLES
     ? (JSON.parse(env.ADMIN_ROLES)[email] ?? "Viewer")
@@ -233,7 +233,12 @@ export async function workflow(context, sandbox = false, keys) {
         return reply(403, { error: "Document access denied." });
       return (await readDocument(env, url)) ?? reply(404, { error: "Document unavailable." });
     }
-    return reply(200, { email: user.email, expires: user.expires, ...(await list(env.DB, url, access)) });
+    return reply(200, {
+      email: user.email,
+      expires: user.expires,
+      facultyPortal: access.admin && (sandbox || env.FACULTY_PORTAL === "enabled"),
+      ...(await list(env.DB, url, access)),
+    });
   } catch {
     return reply(503, { error: "Review service unavailable. Refresh before retrying." });
   }

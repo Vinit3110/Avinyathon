@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
 import { generateKeyPair, SignJWT } from "jose";
+import { onRequest as facultyEndpoint } from "../functions/api/visits.js";
+import { onRequest as committeeEndpoint } from "../functions/api/admin/visits.js";
 import { workflow } from "../server/workflow.js";
 import { onRequest as pagesReview } from "../functions/api/admin/reviews.js";
 
@@ -194,4 +196,26 @@ test("a missing private proof prevents verification", async (t) => {
   env.FILES.get = () => null;
   assert.equal((await call(payment)).status, 409);
   assert.equal((await read()).activity.length, 0);
+});
+
+test("the combined sandbox exposes committee tools only to administrators", async (t) => {
+  const { read, call, env } = setup(t);
+  assert.equal((await read()).facultyPortal, true);
+  for (const role of ["Reviewer", "Finance", "Viewer"])
+    assert.equal((await read(role)).facultyPortal, false);
+  env.ADMIN_ROLES = JSON.stringify({ [email]: "Administrator" });
+  const hosted = async () => (await (await call(undefined, { preview: false })).json()).facultyPortal;
+  assert.equal(await hosted(), false);
+  env.FACULTY_PORTAL = "enabled";
+  assert.equal(await hosted(), true);
+  for (const endpoint of [facultyEndpoint, committeeEndpoint]) {
+    for (const flags of [{}, { ADMIN_WORKFLOW: "enabled" }, { FACULTY_PORTAL: "enabled" }]) {
+      assert.equal((await endpoint({ env: flags })).status, 404);
+    }
+    const result = await endpoint({
+      request: new Request("https://example.org/api/visits"),
+      env: { ...env, ADMIN_WORKFLOW: "enabled" },
+    });
+    assert.equal(result.status, 401);
+  }
 });

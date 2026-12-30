@@ -22,7 +22,18 @@ Stop with Ctrl+C. Restarting preserves manual submissions. Run `npm run sandbox:
 - [ ] Repeat with two statements and a different UTR. Confirm the fee changes to INR 10,000. Attach a different file to each statement and verify the mapping. Check missing proof, duplicate UTR and invalid file errors.
 - [ ] Sign out and try reopening a private view. Authentication should be required again.
 
-The faculty feature stays on its own branch. The sandbox exercises registration, documents, decisions, history and reports. Use the faculty pilot instructions on that branch for outreach testing.
+## Combined faculty and committee test
+
+Open [Faculty visits](http://localhost:8787/admin/visits) as Administrator. The [faculty portal](http://localhost:8787/faculty) shares the sandbox database. The previous standalone pilot and any records created in it stay separate.
+
+- [ ] Expand Satmala Precision Works and open its linked registration. Inspect the proof, statement attachment and review history. Close the drawer to resume the visit.
+- [ ] Under Faculty, expand Add or edit a faculty profile. Enter a name and your approved Google email. Save the profile. Only active faculty profiles can use the faculty portal.
+- [ ] Choose Open faculty portal and sign in there using the same account. Keep both tabs open. Record a visit to Godavari Cold Chain with a fictional contact, response and follow-up. Edit the visit under My visits.
+- [ ] Return to the committee tab. Select Visits and Refresh visits. Check the revised response and history. Link your new visit to the Godavari registration and open it. Test removing the link. Registration links are always manual.
+- [ ] Filter by department, date, response and registration link. Check the CSV, Word and Excel exports. The Industries and Visits exports contain contacts. Use only synthetic data.
+- [ ] Switch to Reviewer, Finance or Viewer. The committee visit section should disappear. Return to Administrator. Deactivate your faculty profile, refresh My visits, and verify that your admin access and previous visit records remain intact. Reactivate your profile to resume testing.
+
+Fresh sandbox generations include two sample faculty profiles and two visits, with one existing registration link. They never create a login for your account automatically. Restarting preserves edits and unlink actions.
 
 ## V0.5 through V0.9 acceptance checks
 
@@ -45,8 +56,8 @@ Use the role selector in the header with an approved administrator sign-in. Prev
 
 ## Isolation and future release
 
-The local launcher applies the additive reviews.sql migration to the selected sandbox generation on startup. It preserves existing registrations and uploads. Reports are generated in the browser from authorized results. The activity log covers saved decisions and notes, not sign-ins, previews or exports.
+The local launcher applies the additive reviews.sql and faculty migrations to the selected sandbox generation on startup. It preserves existing registrations and uploads. Reports are generated in the browser from authorized results. The activity log covers saved decisions and notes, not sign-ins, previews or exports.
 
-The hosted workflow is off by default. No production migration or deployment is part of this test. Before a later release, back up D1, apply reviews.sql to the intended database, and configure ADMIN_ROLES as a private JSON object mapping lower-case approved emails to the exact roles above. ADMIN_EMAILS remains the outer allowlist. Hosted workflow users without a mapping receive Viewer. Enable ADMIN_WORKFLOW with the value enabled only after validating bindings and access in staging. The hosted workflow ignores role preview requests.
+The hosted workflow is off by default. No production migration or deployment is part of this test. Before a later release, back up D1, apply reviews.sql to the intended database, and configure ADMIN_ROLES as a private JSON object mapping lower-case approved emails to the exact roles above. ADMIN_EMAILS remains the outer allowlist. Hosted workflow users without a mapping receive Viewer. Enable ADMIN_WORKFLOW with the value enabled only after validating bindings and access in staging. The hosted workflow ignores role preview requests. The faculty endpoints also require FACULTY_PORTAL set to enabled, visits.sql and the one-time visits-v2.sql migration. Never load tests/combined-visits.sql on a hosted database.
 
 In the sandbox, approved accounts default to Administrator when ADMIN_ROLES is absent. When an explicit mapping exists, unassigned accounts are Viewers. Keep all real addresses outside Git.

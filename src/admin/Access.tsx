@@ -20,6 +20,7 @@ declare global {
 }
 
 type Page = {
+  facultyPortal?: boolean;
   activity?: Entry[];
   access?: AccessRights;
   email: string;
@@ -28,6 +29,7 @@ type Page = {
   next: string | null;
 };
 export type Session = Omit<Page, "next"> & {
+  token: string;
   logout: () => void;
   loadDocument: LoadDocument;
   refresh: () => void;
@@ -158,6 +160,7 @@ export default function Access() {
       <Admin
         session={{
           ...page,
+          token,
           async loadDocument(id, slot, signal) {
             const res = await fetch("/api/admin/document?" + new URLSearchParams({ id, slot }), {
               headers: headers(token, role),

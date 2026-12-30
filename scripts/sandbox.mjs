@@ -25,9 +25,9 @@ const fresh = process.argv.includes("--fresh") || !existsSync(pointer);
 const generation = fresh ? randomUUID() : read(pointer).trim();
 if (!/^[a-f0-9-]{36}$/.test(generation)) throw Error("Invalid local state identifier");
 const state = root + "/" + generation;
-const run = (command) =>
+const run = (command, capture = false) =>
   execSync("npx --yes wrangler@4.176.2 " + command + " --config " + config + " --persist-to " + state, {
-    stdio: "inherit",
+    stdio: capture ? ["ignore", "pipe", "inherit"] : "inherit",
     env: { ...process.env, WRANGLER_SEND_METRICS: "false", WRANGLER_HIDE_BANNER: "true" },
   });
 
@@ -100,6 +100,16 @@ if (fresh) {
   console.log("Seeded " + rows.length + " fictional registrations and " + bulk.length + " private files.");
 }
 run("d1 execute DB --local --file reviews.sql");
+// Keep the faculty pilot and its own D1 generation untouched. Apply v2 once in this store.
+const tables = JSON.parse(
+  run(`d1 execute DB --local --json --command "SELECT name FROM sqlite_master WHERE type='table'"`, true),
+)[0].results.map((row) => row.name);
+if (!tables.includes("visit_links")) {
+  const files = ["visits.sql", "visits-v2.sql"];
+  if (!tables.includes("faculty")) files.push("tests/combined-visits.sql");
+  writeFileSync(root + "/faculty.sql", files.map(read).join("\n"));
+  run("d1 execute DB --local --file " + root + "/faculty.sql");
+}
 if (seedOnly) process.exit(0);
-console.log("Local testing only. Open http://localhost:8787/admin or /submit. Do not pay.");
+console.log("Local testing only. Open http://localhost:8787/admin, /faculty or /submit. Do not pay.");
 run("dev --ip 127.0.0.1 --port 8787 --show-interactive-dev-session=false");

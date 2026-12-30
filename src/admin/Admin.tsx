@@ -1,3 +1,4 @@
+import { Committee } from "../visits/Visits";
 import { useEffect, useRef, useState } from "react";
 import { Link, Navigate, NavLink, useParams, useSearchParams } from "react-router-dom";
 import {
@@ -124,7 +125,9 @@ function Sidebar({
   close,
   live,
   rights,
+  facultyPortal,
 }: {
+  facultyPortal?: boolean;
   rights?: Session["access"];
   live: boolean;
   pending: number;
@@ -160,6 +163,12 @@ function Sidebar({
             {id === "payments" && pending > 0 && <b>{pending}</b>}
           </NavLink>
         ))}
+      {facultyPortal && (
+        <NavLink to="/admin/visits" onClick={close} title="Faculty visits" aria-label="Faculty visits">
+          <ClipboardList />
+          <span>Faculty visits</span>
+        </NavLink>
+      )}
       <div className="push" />
       {!live && (
         <div className="demo">
@@ -243,13 +252,14 @@ export default function Admin({ session }: { session?: Session }) {
     commit(seed(), "Sample data restored");
     setParams({});
   }
+  const outreach = !!session?.facultyPortal && section === "visits";
   if (
-    index < 0 ||
+    (!outreach && index < 0) ||
     (live && activity && !canReview && !canVerify) ||
     (rights && ((payments && !canVerify) || (docs && !canVerify && !canReview)))
   )
     return <Navigate replace to={path("overview", live)} />;
-  const title = pages[index][1];
+  const title = outreach ? "Faculty visits" : pages[index][1];
   const all = regs.flatMap((r) => r.problems);
   const pending = regs.filter((r) => r.payment === "Awaiting verification").length;
   const cards = [
@@ -490,10 +500,17 @@ export default function Admin({ session }: { session?: Session }) {
   return (
     <div className={"desk" + (dark ? " night" : "") + (compact ? " compact" : "")}>
       <aside id="desktop-nav">
-        <Sidebar rights={rights} live={live} pending={pending} reset={reset} />
+        <Sidebar
+          facultyPortal={session?.facultyPortal}
+          rights={rights}
+          live={live}
+          pending={pending}
+          reset={reset}
+        />
       </aside>
       <dialog ref={mobile} className="mobileSide" aria-label="Navigation">
         <Sidebar
+          facultyPortal={session?.facultyPortal}
           rights={rights}
           live={live}
           pending={pending}
@@ -539,7 +556,7 @@ export default function Admin({ session }: { session?: Session }) {
                     ))}
                   </select>
                 ) : (
-                  (rights?.role ?? "Read only")
+                  (rights?.role ?? (outreach ? "Committee" : "Read only"))
                 )}
               </>
             ) : (
@@ -576,244 +593,267 @@ export default function Admin({ session }: { session?: Session }) {
           </div>
         </header>
         <main>
-          <div className="intro">
-            <div>
-              <h1>{title}</h1>
-              <p>
-                {live
-                  ? [
-                      "Industry registrations and payment verification status.",
-                      rights && !rights.admin
-                        ? "View registration summaries and status. Contact details are restricted."
-                        : "Open a registration to see its contact, statements and payment.",
-                      canReview
-                        ? "Screen each statement independently and record the reason for your decision."
-                        : "Browse submitted problem statements by domain.",
-                      canVerify
-                        ? "Match the UTR and full amount against the bank credit before verifying."
-                        : "View transfer references and verification status.",
-                      "Open a registration to view its private payment proof or statement attachment.",
-                      "Review decisions, notes and timestamps for your role. Open an event for its history.",
-                    ][index]
-                  : descriptions[index]}
-              </p>
-            </div>
-            {overview ? (
-              <Link
-                className="primary"
-                to={path(
-                  rights && !canVerify ? "problems" : "payments?status=Awaiting%20verification",
-                  live,
-                )}
-              >
-                {rights && !canVerify ? "View statements" : live ? "View payments" : "Review payments"}{" "}
-                <ArrowRight />
-              </Link>
-            ) : (
-              (!live || rights?.admin) && (
-                <ExportMenu
-                  report={!!rights}
-                  key={section}
-                  title={title}
-                  section={section}
-                  count={filtered.length}
-                  rows={reportRows}
-                />
-              )
-            )}
-          </div>
-          {storageError && <p role="alert">Browser storage unavailable. Changes will be lost on reload.</p>}
-          {overview && (
-            <section className="stats">
-              {cards.map(([label, n, Icon, url, tone]) => (
-                <Link
-                  to={path(
-                    rights && !canVerify && url.startsWith("payments") ? "industries" + url.slice(8) : url,
-                    live,
-                  )}
-                  className="panel"
-                  key={label}
-                >
-                  <span className={"tile " + tone}>
-                    <Icon />
-                  </span>
-                  <ArrowUpRight className="go" />
-                  <strong>{n}</strong>
-                  <span>{label}</span>
-                </Link>
-              ))}
-            </section>
-          )}
-          <section className="panel tablePanel">
-            {overview ? (
-              <div className="line">
-                <h2>Recent registrations</h2>
-                <Link to={path("industries", live)}>
-                  View all <ArrowRight />
-                </Link>
-              </div>
-            ) : (
-              <div className="tools">
-                <label className="search">
-                  <Search />
-                  <input
-                    type="search"
-                    aria-label="Search records"
-                    placeholder="Search records…"
-                    value={query}
-                    onChange={(e) => change("q", e.target.value)}
-                  />
-                </label>
-                {problems && (
-                  <select
-                    aria-label="Domain"
-                    value={domain}
-                    onChange={(e) => change("domain", e.target.value)}
+          {outreach ? (
+            <Committee
+              token={session.token}
+              inspect={(id) => {
+                if (!regs.some((r) => r.id === id)) {
+                  notify("Refresh registrations to load this new industry.");
+                  return;
+                }
+                open({ id, tab: "Details" });
+              }}
+            />
+          ) : (
+            <>
+              <div className="intro">
+                <div>
+                  <h1>{title}</h1>
+                  <p>
+                    {live
+                      ? [
+                          "Industry registrations and payment verification status.",
+                          rights && !rights.admin
+                            ? "View registration summaries and status. Contact details are restricted."
+                            : "Open a registration to see its contact, statements and payment.",
+                          canReview
+                            ? "Screen each statement independently and record the reason for your decision."
+                            : "Browse submitted problem statements by domain.",
+                          canVerify
+                            ? "Match the UTR and full amount against the bank credit before verifying."
+                            : "View transfer references and verification status.",
+                          "Open a registration to view its private payment proof or statement attachment.",
+                          "Review decisions, notes and timestamps for your role. Open an event for its history.",
+                        ][index]
+                      : descriptions[index]}
+                  </p>
+                </div>
+                {overview ? (
+                  <Link
+                    className="primary"
+                    to={path(
+                      rights && !canVerify ? "problems" : "payments?status=Awaiting%20verification",
+                      live,
+                    )}
                   >
-                    <option value="">All domains</option>
-                    {[...new Set(all.map((p) => p.domain))].map((d) => (
-                      <option key={d}>{d}</option>
-                    ))}
-                  </select>
-                )}
-                {!activity && !(live && ((!rights && problems) || docs)) && (
-                  <select
-                    aria-label="Status"
-                    value={status}
-                    onChange={(e) => change("status", e.target.value)}
-                  >
-                    <option value="">All statuses</option>
-                    {[
-                      ...new Set(
-                        docs
-                          ? [...paymentStates, ...problemStates]
-                          : problems
-                            ? problemStates
-                            : paymentStates,
-                      ),
-                    ].map((s) => (
-                      <option key={s}>{s}</option>
-                    ))}
-                  </select>
-                )}
-                <select aria-label="Sort" value={order} onChange={(e) => change("sort", e.target.value)}>
-                  {["Newest", "Oldest", "Company A–Z"].map((o) => (
-                    <option key={o}>{o}</option>
-                  ))}
-                </select>
-              </div>
-            )}
-            <table>
-              <thead>
-                <tr>
-                  {headings.map((h) => (
-                    <th key={h}>{h}</th>
-                  ))}
-                  <th aria-label="Open record" />
-                </tr>
-              </thead>
-              <tbody>
-                {visible.map((row, i) => {
-                  const r = row.r;
-                  const show = () => open({ id: r.id, tab: row.tab });
-                  return (
-                    <tr key={i} onClick={show}>
-                      {cells(row).map((v, j) => (
-                        <td key={j} data-label={headings[j]}>
-                          {!j ? (
-                            <button
-                              className="record"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                show();
-                              }}
-                            >
-                              {companyFirst && (
-                                <b className={"monogram shade" + (regs.indexOf(r) % 5)}>
-                                  {r.company
-                                    .split(" ")
-                                    .map((w) => w[0])
-                                    .join("")}
-                                </b>
-                              )}
-                              <span>
-                                {v}
-                                <small>{row.sub}</small>
-                              </span>
-                            </button>
-                          ) : headings[j] === "Verification" || headings[j] === "Status" ? (
-                            <span className={"pill " + statusClass(v)}>{v}</span>
-                          ) : (
-                            v || "—"
-                          )}
-                        </td>
-                      ))}
-                      <td>
-                        <ChevronRight />
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-            {!visible.length && (
-              <div className="empty">
-                {activity && !rows.length ? (
-                  <h3>No decisions recorded yet</h3>
-                ) : live && !regs.length ? (
-                  <h3>No registrations yet</h3>
+                    {rights && !canVerify ? "View statements" : live ? "View payments" : "Review payments"}{" "}
+                    <ArrowRight />
+                  </Link>
                 ) : (
-                  <>
-                    <h3>No matching records</h3>
-                    <button
-                      onClick={() => {
-                        setSearch("");
-                        setParams({});
-                      }}
-                    >
-                      Clear filters
-                    </button>
-                  </>
+                  (!live || rights?.admin) && (
+                    <ExportMenu
+                      report={!!rights}
+                      key={section}
+                      title={title}
+                      section={section}
+                      count={filtered.length}
+                      rows={reportRows}
+                    />
+                  )
                 )}
               </div>
-            )}
-            {!overview && (
-              <div className="pager">
-                {filtered.length} records <div className="push" />
-                <button
-                  className="square"
-                  aria-label="Previous page"
-                  disabled={page === 1}
-                  onClick={() => change("page", String(page - 1))}
-                >
-                  <ChevronLeft />
-                </button>
-                {page} / {count}
-                <button
-                  className="square"
-                  aria-label="Next page"
-                  disabled={page >= count}
-                  onClick={() => change("page", String(page + 1))}
-                >
-                  <ChevronRight />
-                </button>
-              </div>
-            )}
-          </section>
-          {overview && (
-            <div className="panel dates">
-              <CalendarDays />
-              <strong>Key dates</strong>
-              <span>
-                Industry deadline <b>20 Jan 2027</b>
-              </span>
-              <span>
-                Screening <b>21–23 Jan 2027</b>
-              </span>
-              <span>
-                Notify industries <b>24 Jan 2027</b>
-              </span>
-            </div>
+              {storageError && (
+                <p role="alert">Browser storage unavailable. Changes will be lost on reload.</p>
+              )}
+              {overview && (
+                <section className="stats">
+                  {cards.map(([label, n, Icon, url, tone]) => (
+                    <Link
+                      to={path(
+                        rights && !canVerify && url.startsWith("payments")
+                          ? "industries" + url.slice(8)
+                          : url,
+                        live,
+                      )}
+                      className="panel"
+                      key={label}
+                    >
+                      <span className={"tile " + tone}>
+                        <Icon />
+                      </span>
+                      <ArrowUpRight className="go" />
+                      <strong>{n}</strong>
+                      <span>{label}</span>
+                    </Link>
+                  ))}
+                </section>
+              )}
+              <section className="panel tablePanel">
+                {overview ? (
+                  <div className="line">
+                    <h2>Recent registrations</h2>
+                    <Link to={path("industries", live)}>
+                      View all <ArrowRight />
+                    </Link>
+                  </div>
+                ) : (
+                  <div className="tools">
+                    <label className="search">
+                      <Search />
+                      <input
+                        type="search"
+                        aria-label="Search records"
+                        placeholder="Search records…"
+                        value={query}
+                        onChange={(e) => change("q", e.target.value)}
+                      />
+                    </label>
+                    {problems && (
+                      <select
+                        aria-label="Domain"
+                        value={domain}
+                        onChange={(e) => change("domain", e.target.value)}
+                      >
+                        <option value="">All domains</option>
+                        {[...new Set(all.map((p) => p.domain))].map((d) => (
+                          <option key={d}>{d}</option>
+                        ))}
+                      </select>
+                    )}
+                    {!activity && !(live && ((!rights && problems) || docs)) && (
+                      <select
+                        aria-label="Status"
+                        value={status}
+                        onChange={(e) => change("status", e.target.value)}
+                      >
+                        <option value="">All statuses</option>
+                        {[
+                          ...new Set(
+                            docs
+                              ? [...paymentStates, ...problemStates]
+                              : problems
+                                ? problemStates
+                                : paymentStates,
+                          ),
+                        ].map((s) => (
+                          <option key={s}>{s}</option>
+                        ))}
+                      </select>
+                    )}
+                    <select
+                      aria-label="Sort"
+                      value={order}
+                      onChange={(e) => change("sort", e.target.value)}
+                    >
+                      {["Newest", "Oldest", "Company A–Z"].map((o) => (
+                        <option key={o}>{o}</option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+                <table>
+                  <thead>
+                    <tr>
+                      {headings.map((h) => (
+                        <th key={h}>{h}</th>
+                      ))}
+                      <th aria-label="Open record" />
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {visible.map((row, i) => {
+                      const r = row.r;
+                      const show = () => open({ id: r.id, tab: row.tab });
+                      return (
+                        <tr key={i} onClick={show}>
+                          {cells(row).map((v, j) => (
+                            <td key={j} data-label={headings[j]}>
+                              {!j ? (
+                                <button
+                                  className="record"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    show();
+                                  }}
+                                >
+                                  {companyFirst && (
+                                    <b className={"monogram shade" + (regs.indexOf(r) % 5)}>
+                                      {r.company
+                                        .split(" ")
+                                        .map((w) => w[0])
+                                        .join("")}
+                                    </b>
+                                  )}
+                                  <span>
+                                    {v}
+                                    <small>{row.sub}</small>
+                                  </span>
+                                </button>
+                              ) : headings[j] === "Verification" || headings[j] === "Status" ? (
+                                <span className={"pill " + statusClass(v)}>{v}</span>
+                              ) : (
+                                v || "—"
+                              )}
+                            </td>
+                          ))}
+                          <td>
+                            <ChevronRight />
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+                {!visible.length && (
+                  <div className="empty">
+                    {activity && !rows.length ? (
+                      <h3>No decisions recorded yet</h3>
+                    ) : live && !regs.length ? (
+                      <h3>No registrations yet</h3>
+                    ) : (
+                      <>
+                        <h3>No matching records</h3>
+                        <button
+                          onClick={() => {
+                            setSearch("");
+                            setParams({});
+                          }}
+                        >
+                          Clear filters
+                        </button>
+                      </>
+                    )}
+                  </div>
+                )}
+                {!overview && (
+                  <div className="pager">
+                    {filtered.length} records <div className="push" />
+                    <button
+                      className="square"
+                      aria-label="Previous page"
+                      disabled={page === 1}
+                      onClick={() => change("page", String(page - 1))}
+                    >
+                      <ChevronLeft />
+                    </button>
+                    {page} / {count}
+                    <button
+                      className="square"
+                      aria-label="Next page"
+                      disabled={page >= count}
+                      onClick={() => change("page", String(page + 1))}
+                    >
+                      <ChevronRight />
+                    </button>
+                  </div>
+                )}
+              </section>
+              {overview && (
+                <div className="panel dates">
+                  <CalendarDays />
+                  <strong>Key dates</strong>
+                  <span>
+                    Industry deadline <b>20 Jan 2027</b>
+                  </span>
+                  <span>
+                    Screening <b>21–23 Jan 2027</b>
+                  </span>
+                  <span>
+                    Notify industries <b>24 Jan 2027</b>
+                  </span>
+                </div>
+              )}
+            </>
           )}
         </main>
       </div>
