@@ -439,7 +439,7 @@ export default function Admin({ session }: { session?: Session }) {
             </div>
           </div>
         </header>
-        <main>{outreach?<Committee token={session.token}/>:<>
+        <main>{outreach?<Committee token={session.token} inspect={id=>open({id,tab:"Details"})}/>:<>
           <div className="intro">
             <div>
               <h1>{title}</h1>

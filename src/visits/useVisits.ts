@@ -8,9 +8,18 @@ export type Visit = Site & {
   phone: string;
   email: string;
   remarks: string;
+  response: string;
+  followUp: string;
+  revision: number;
   date: string;
 };
-type Member = { name: string; email: string; active: number };
+export type Member = {
+  department: string;
+  designation: string;
+  name: string;
+  email: string;
+  active: number;
+};
 export type Data = {
   email: string;
   name: string;
@@ -18,6 +27,9 @@ export type Data = {
   sites: Site[];
   visits: Visit[];
   faculty: Member[];
+  changes: { visit: string; revision: number; previous: Visit; changed: string; editor: string }[];
+  registrations: { id: string; company: string; created_at: string }[];
+  links: { visit: string; registration: string }[];
 };
 
 export function useVisits(token: string, admin: boolean) {

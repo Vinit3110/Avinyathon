@@ -2,8 +2,40 @@ import { useState } from "react";
 import { ExportMenu } from "../admin/ExportMenu";
 import "./visits.css";
 
-import { useVisits, type Visit } from "./useVisits";
-export function History({ rows, names }: { rows: Visit[]; names?: Map<string, string> }) {
+import Directory from "./Directory";
+import { responses } from "./responses.js";
+import { useVisits, type Visit, type Data } from "./useVisits";
+const labels = {
+  industry: "Industry",
+  location: "Location",
+  address: "Address",
+  sector: "Sector",
+  date: "Visit date",
+  person: "Person met",
+  designation: "Designation",
+  email: "Email",
+  phone: "Phone",
+  response: "Response",
+  followUp: "Follow-up",
+  remarks: "Remarks",
+};
+export function History({
+  inspect,
+  rows,
+  names,
+  data,
+  edit,
+  link,
+  busy,
+}: {
+  inspect?: (id: string) => void;
+  data: Data;
+  edit?: (v: Visit) => void;
+  link?: (id: string, registration: string) => void;
+  busy?: boolean;
+  rows: Visit[];
+  names?: Map<string, string>;
+}) {
   return (
     <div className="vList">
       {rows.length === 0 && <p>No visits to show.</p>}
@@ -15,6 +47,10 @@ export function History({ rows, names }: { rows: Visit[]; names?: Map<string, st
               <small>
                 {v.location} · {v.person}
               </small>
+              <small className="vResponse">
+                {v.response || "No response yet"} {v.followUp && " / Follow-up " + v.followUp}
+              </small>
+              {names && data.links.some((l) => l.visit === v.id) && <small>Registration linked</small>}
               {names && (
                 <small>
                   {names.get(v.faculty)} · {v.faculty}
@@ -35,6 +71,70 @@ export function History({ rows, names }: { rows: Visit[]; names?: Map<string, st
             {v.phone && <a href={"tel:" + v.phone}>{v.phone}</a>}
             {v.email && <a href={"mailto:" + v.email}>{v.email}</a>}
             <p>{v.remarks}</p>
+            {edit && <button onClick={() => edit(v)}>Edit visit</button>}
+            {inspect &&
+              data.links
+                .filter((l) => l.visit === v.id)
+                .map((l) => (
+                  <button key={l.registration} onClick={() => inspect(l.registration)}>
+                    Open linked registration
+                  </button>
+                ))}
+            {link && (
+              <form
+                key={data.links.find((l) => l.visit === v.id)?.registration || "none"}
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const value = String(new FormData(e.currentTarget).get("registration") || "");
+                  if (confirm(value ? "Link this registration to the visit?" : "Remove this link?"))
+                    link(v.id, value);
+                }}
+              >
+                <label>
+                  Industry registration
+                  <select
+                    name="registration"
+                    defaultValue={data.links.find((l) => l.visit === v.id)?.registration || ""}
+                  >
+                    <option value="">No link</option>
+                    {data.registrations.map((r) => (
+                      <option key={r.id} value={r.id}>
+                        {r.company} / {r.created_at.slice(0, 10)} / {r.id}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                {data.registrations.length ? (
+                  <button disabled={busy}>Save link</button>
+                ) : (
+                  <p>No registrations in this local database.</p>
+                )}
+              </form>
+            )}
+            {v.revision > 0 && (
+              <details>
+                <summary>Change history ({v.revision})</summary>
+                {data.changes
+                  .filter((c) => c.visit === v.id)
+                  .map((c) => (
+                    <section key={c.revision}>
+                      <strong>
+                        {c.editor} / {c.changed} UTC
+                      </strong>
+                      {(Object.keys(labels) as (keyof typeof labels)[]).map((k) => {
+                        const after =
+                          data.changes.find((x) => x.visit === v.id && x.revision === c.revision + 1)
+                            ?.previous || v;
+                        return after[k] !== c.previous[k] ? (
+                          <p key={k}>
+                            {labels[k]}: {c.previous[k] || "—"} → {after[k] || "—"}
+                          </p>
+                        ) : null;
+                      })}
+                    </section>
+                  ))}
+              </details>
+            )}
           </div>
         </details>
       ))}
@@ -42,7 +142,7 @@ export function History({ rows, names }: { rows: Visit[]; names?: Map<string, st
   );
 }
 
-export function Committee({ token }: { token: string }) {
+export function Committee({ token, inspect }: { token: string; inspect: (id: string) => void }) {
   const { data, error, busy, save, retry } = useVisits(token, true);
   const [tab, view] = useState("Visits");
   const [faculty, choose] = useState(""),
@@ -50,6 +150,10 @@ export function Committee({ token }: { token: string }) {
     [from, start] = useState(""),
     [to, end] = useState(""),
     [search, find] = useState("");
+  const [response, respond] = useState(""),
+    [department, dept] = useState(""),
+    [due, setDue] = useState(""),
+    [linked, setLinked] = useState("");
   if (!data)
     return (
       <p role="status">
@@ -57,8 +161,16 @@ export function Committee({ token }: { token: string }) {
       </p>
     );
   const names = new Map(data.faculty.map((m) => [m.email, m.name]));
+  const profiles = data.faculty.filter((m) => !department || m.department === department);
+  const ids = new Set(profiles.map((m) => m.email));
+  const links = new Map(data.links.map((l) => [l.visit, l.registration]));
+  const today = new Date(Date.now() + 19800000).toISOString().slice(0, 10);
   const rows = data.visits.filter(
     (v) =>
+      ids.has(v.faculty) &&
+      (!response || (v.response || "No response yet") === response) &&
+      (!due || (v.followUp && (due === "Scheduled" || v.followUp <= today))) &&
+      (!linked || links.has(v.id) === (linked === "Linked")) &&
       (!faculty || faculty === v.faculty) &&
       (!site || site === v.site) &&
       (!from || from <= v.date) &&
@@ -68,7 +180,7 @@ export function Committee({ token }: { token: string }) {
         .toLowerCase()
         .includes(search.toLowerCase().trim()),
   );
-  const counts = data.faculty.map((m) => {
+  const counts = profiles.map((m) => {
     const list = rows.filter((v) => v.faculty === m.email);
     return {
       ...m,
@@ -81,10 +193,21 @@ export function Committee({ token }: { token: string }) {
   function report() {
     return summary
       ? [
-          ["Faculty", "Name", "Status", "Visits", "Distinct sites", "Last visit"],
+          [
+            "Faculty",
+            "Name",
+            "Department",
+            "Designation",
+            "Status",
+            "Visits",
+            "Distinct sites",
+            "Last visit",
+          ],
           ...counts.map((m) => [
             m.email,
             m.name,
+            m.department,
+            m.designation,
             m.active ? "Active" : "Inactive",
             String(m.total),
             String(m.sites),
@@ -104,6 +227,10 @@ export function Committee({ token }: { token: string }) {
             "Designation",
             "Phone",
             "Email",
+            "Response",
+            "Follow-up date",
+            "Department",
+            "Registration ID",
             "Remarks",
           ],
           ...rows.map((v) => [
@@ -118,11 +245,19 @@ export function Committee({ token }: { token: string }) {
             v.designation,
             v.phone,
             v.email,
+            v.response || "No response yet",
+            v.followUp,
+            data.faculty.find((m) => m.email === v.faculty)?.department || "",
+            links.get(v.id) || "",
             v.remarks,
           ]),
         ];
   }
   function clear() {
+    respond("");
+    dept("");
+    setDue("");
+    setLinked("");
     choose("");
     pick("");
     start("");
@@ -155,29 +290,7 @@ export function Committee({ token }: { token: string }) {
           </button>
         ))}
       </div>
-      {summary && (
-        <form
-          className="vGrid vCard"
-          onSubmit={async (e) => {
-            e.preventDefault();
-            const form = e.currentTarget;
-            const m = Object.fromEntries(new FormData(form));
-            if (await save({ ...m, active: true })) form.reset();
-          }}
-        >
-          <label>
-            Faculty name
-            <input required name="name" maxLength={160} />
-          </label>
-          <label>
-            Google account email
-            <input type="email" name="email" required />
-          </label>
-          <button className="vAction" disabled={busy}>
-            Add or update faculty
-          </button>
-        </form>
-      )}
+      {summary && <Directory save={save} busy={busy} members={data.faculty} />}
       <div className="vGrid vCard">
         {!summary && (
           <>
@@ -215,6 +328,40 @@ export function Committee({ token }: { token: string }) {
           </>
         )}
         <label>
+          Industry response
+          <select value={response} onChange={(e) => respond(e.target.value)}>
+            <option value="">All responses</option>
+            {["No response yet", ...responses].map((r) => (
+              <option key={r}>{r}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Follow-up
+          <select value={due} onChange={(e) => setDue(e.target.value)}>
+            <option value="">All dates</option>
+            <option>Scheduled</option>
+            <option>Due today or earlier</option>
+          </select>
+        </label>
+        <label>
+          Department
+          <select value={department} onChange={(e) => dept(e.target.value)}>
+            <option value="">All departments</option>
+            {[...new Set(data.faculty.map((m) => m.department).filter(Boolean))].sort().map((d) => (
+              <option key={d}>{d}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Registration
+          <select value={linked} onChange={(e) => setLinked(e.target.value)}>
+            <option value="">All visits</option>
+            <option>Linked</option>
+            <option>Unlinked</option>
+          </select>
+        </label>
+        <label>
           From
           <input type="date" value={from} max={to} onChange={(e) => start(e.target.value)} />
         </label>
@@ -237,6 +384,7 @@ export function Committee({ token }: { token: string }) {
             <div>
               <strong>{m.name}</strong>
               <small>{m.email}</small>
+              <small>{[m.designation, m.department].filter(Boolean).join(" / ")}</small>
               <small>
                 {m.total} visits · {m.sites} sites · Last visit {m.last || "—"}
               </small>
@@ -253,7 +401,13 @@ export function Committee({ token }: { token: string }) {
               disabled={busy}
               onClick={() => {
                 if (confirm((m.active ? "Deactivate " : "Activate ") + m.email + "?"))
-                  save({ email: m.email, name: m.name, active: !m.active });
+                  save({
+                    email: m.email,
+                    name: m.name,
+                    department: m.department,
+                    designation: m.designation,
+                    active: !m.active,
+                  });
               }}
             >
               {m.active ? "Deactivate" : "Activate"}
@@ -279,7 +433,14 @@ export function Committee({ token }: { token: string }) {
           })}
         </>
       ) : (
-        <History rows={rows} names={names} />
+        <History
+          inspect={inspect}
+          data={data}
+          rows={rows}
+          names={names}
+          busy={busy}
+          link={(id, registration) => save({ action: "link", id, registration })}
+        />
       )}
     </div>
   );

@@ -215,3 +215,40 @@
     gap: 2px;
   }
 }
+
+.visits .vResponse {
+  color: var(--accent);
+  font-weight: 600;
+  margin-top: 5px;
+}
+.visits .vPreview {
+  max-height: 200px;
+  overflow: auto;
+  background: var(--wash);
+  padding: 12px;
+  border-radius: 12px;
+}
+.visits .vCard summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.visits .vCard[open] > summary {
+  margin-bottom: 16px;
+}
+.visits .vList details details {
+  padding: 12px;
+  background: var(--wash);
+}
+.visits .vList section {
+  padding-top: 12px;
+  font-size: 13px;
+}
+.visits .vList form {
+  margin-top: 12px;
+}
+.visits .vList form select {
+  max-width: 100%;
+}
+.visits .vList form label {
+  grid-template-columns: minmax(0, 1fr);
+}

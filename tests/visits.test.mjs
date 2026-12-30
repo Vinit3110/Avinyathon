@@ -8,6 +8,8 @@ import { visitsRequest } from "../server/visits.js";
 test("faculty access, private history, contact validation, repeat sites and deactivation", async () => {
   const db = new DatabaseSync(":memory:");
   db.exec(readFileSync(new URL("../visits.sql", import.meta.url), "utf8"));
+  for (const file of ["schema.sql", "visits-v2.sql"])
+    db.exec(readFileSync(new URL("../" + file, import.meta.url), "utf8"));
   const DB = {
     prepare(sql) {
       return {
@@ -96,5 +98,43 @@ test("faculty access, private history, contact validation, repeat sites and deac
   const report = await (await call(admin, undefined, true)).json();
   assert.equal(report.visits.length, 2);
   assert.equal(report.sites.length, 1);
+  db.exec(readFileSync(new URL("visit-demo.sql", import.meta.url), "utf8"));
+  const old = report.visits.find((v) => v.faculty === b);
+  const change = { ...visit, id: old.id, revision: 0, response: "Interested", followUp: "2026-01-10" };
+  assert.equal((await call(b, { ...change, response: "other" })).status, 400);
+  assert.equal((await call(b, { ...change, followUp: "2026-01-01" })).status, 400);
+  assert.equal((await call(b, { ...change, id: visit.id })).status, 404);
+  assert.equal((await call(b, change)).status, 200);
+  assert.equal((await call(b, change)).status, 409);
+  const link = { action: "link", id: old.id, registration: "demo-registration-01" };
+  assert.equal((await call(b, link)).status, 400);
+  assert.equal((await call(admin, { ...link, registration: "missing" }, true)).status, 404);
+  assert.equal((await call(admin, link, true)).status, 200);
+  const officer = await (await call(admin, undefined, true)).json();
+  assert.equal(officer.links[0].visit, old.id);
+  assert.equal(officer.changes[0].previous.response, "");
+  const personal = await (await call(b)).json();
+  assert.equal(personal.visits[0].response, "Interested");
+  assert.equal(personal.visits[0].followUp, "2026-01-10");
+  assert.deepEqual(personal.links, []);
+  assert.deepEqual(personal.registrations, []);
+  assert.equal((await call(admin, { ...link, registration: "" }, true)).status, 200);
+  const member = { name: "Example", email: a, department: "Mechanical", designation: "Professor" };
+  assert.equal((await call(admin, { action: "import", members: [member, member] }, true)).status, 400);
+  assert.equal(
+    (
+      await call(
+        admin,
+        { action: "import", members: [member, { ...member, email: "new@gmail.com" }] },
+        true,
+      )
+    ).status,
+    200,
+  );
+  assert.equal((await call(a)).status, 403);
+  const final = await (await call(admin, undefined, true)).json();
+  assert.equal(final.faculty.length, 3);
+  assert.equal(final.faculty.find((m) => m.email === a).department, "Mechanical");
+  assert.deepEqual(final.links, []);
   db.close();
 });

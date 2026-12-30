@@ -3,7 +3,8 @@ import { Plus, History as Clock, LogOut, CheckCircle2 } from "lucide-react";
 import { Login } from "../admin/Access";
 import logo from "@/assets/avinyathon-2027.svg";
 import { History } from "./Visits";
-import { useVisits, type Data } from "./useVisits";
+import { responses } from "./responses.js";
+import { useVisits, type Data, type Visit } from "./useVisits";
 
 const today = () => new Date(Date.now() + 19800000).toISOString().slice(0, 10);
 const blank = {
@@ -15,20 +16,28 @@ const blank = {
   designation: "",
   phone: "",
   email: "",
+  response: "",
+  followUp: "",
   remarks: "",
 };
 function Entry({
+  initial,
   data,
   save,
   busy,
   error,
 }: {
+  initial?: Visit;
   data: Data;
   save: (body: object) => Promise<boolean>;
   busy: boolean;
   error: string;
 }) {
-  const [v, set] = useState({ ...blank, date: today() });
+  const [v, set] = useState(() => {
+    const value = { ...blank, date: today() };
+    if (initial) for (const k of Object.keys(value) as (keyof typeof value)[]) value[k] = initial[k];
+    return value;
+  });
   const [id] = useState(() => crypto.randomUUID());
   const [suggest, show] = useState(false);
   const [invalid, warn] = useState("");
@@ -47,6 +56,7 @@ function Entry({
           autoComplete="off"
           value={v[k]}
           maxLength={k === "address" ? 500 : k === "phone" ? 30 : k === "email" ? 254 : 160}
+          min={k === "followUp" ? v.date : undefined}
           max={k === "date" ? today() : undefined}
           required={required}
           onChange={(e) => {
@@ -66,7 +76,7 @@ function Entry({
           warn("Add a phone number or email so the committee can follow up.");
           return;
         }
-        await save({ ...v, id });
+        await save({ ...v, id: initial?.id || id, revision: initial?.revision });
       }}
     >
       <fieldset disabled={busy}>
@@ -131,7 +141,19 @@ function Entry({
         </div>
         <div className="vCard">
           <h2>3 · Visit</h2>
-          {input("date", "Visit date", true, "date")}
+          <label>
+            Industry response
+            <select value={v.response} onChange={(e) => set({ ...v, response: e.target.value })}>
+              <option value="">No response yet</option>
+              {responses.map((r) => (
+                <option key={r}>{r}</option>
+              ))}
+            </select>
+          </label>
+          <div className="vGrid">
+            {input("date", "Visit date", true, "date")}
+            {input("followUp", "Follow-up date (optional)", false, "date")}
+          </div>
           <label>
             Remarks
             <textarea
@@ -145,7 +167,7 @@ function Entry({
         </div>
         <div className="vSave">
           {(invalid || error) && <p role="alert">{invalid || error}</p>}
-          <button className="vAction">{busy ? "Saving…" : "Save visit"}</button>
+          <button className="vAction">{busy ? "Saving…" : initial ? "Save changes" : "Save visit"}</button>
         </div>
       </fieldset>
     </form>
@@ -155,6 +177,7 @@ function Entry({
 function Portal({ token, logout }: { token: string; logout: () => void }) {
   const { data, save, error, busy, retry } = useVisits(token, false);
   const [tab, view] = useState("new");
+  const [editing, edit] = useState<Visit>();
   const [saved, confirm] = useState("");
   const expires = data?.expires;
   useEffect(() => {
@@ -190,6 +213,7 @@ function Portal({ token, logout }: { token: string; logout: () => void }) {
                 disabled={busy}
                 aria-pressed={tab === "new"}
                 onClick={() => {
+                  edit(undefined);
                   view("new");
                   confirm("");
                 }}
@@ -208,16 +232,28 @@ function Portal({ token, logout }: { token: string; logout: () => void }) {
               </div>
             )}
             <div hidden={tab !== "new"}>
-              <h1>Log an industry visit</h1>
+              <h1>{editing ? "Update visit" : "Log an industry visit"}</h1>
+              {editing && (
+                <button
+                  onClick={() => {
+                    edit(undefined);
+                    view("history");
+                  }}
+                >
+                  Cancel changes
+                </button>
+              )}
               <p>Fields marked * are required.</p>
               <Entry
-                key={saved}
+                initial={editing}
+                key={editing?.id || saved}
                 data={data}
                 busy={busy}
                 error={error}
                 save={async (body) => {
                   const ok = await save(body);
                   if (ok) {
+                    edit(undefined);
                     confirm("Visit saved · " + (body as { industry: string }).industry);
                     view("history");
                     window.scrollTo(0, 0);
@@ -233,7 +269,16 @@ function Portal({ token, logout }: { token: string; logout: () => void }) {
                   <button onClick={retry}>Refresh</button>
                 </div>
                 {error && <p role="alert">{error}</p>}
-                <History rows={data.visits} />
+                <History
+                  data={data}
+                  rows={data.visits}
+                  edit={(v) => {
+                    edit(v);
+                    confirm("");
+                    view("new");
+                    window.scrollTo(0, 0);
+                  }}
+                />
               </>
             )}
           </>
