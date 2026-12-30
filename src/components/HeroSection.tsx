@@ -1,119 +1,60 @@
 import { Link } from "react-router-dom";
-import { Button } from "@/components/ui/button";
-import { ArrowRight, CheckCircle2 } from "lucide-react";
 import hackathonHero from "@/assets/hackathon-hero.png";
+import "./HeroSection.css";
 
-const HeroSection = () => {
-  return (
-    <section className="gradient-hero-bg overflow-hidden py-6">
-      {/* Event Title Banner - Animated with Background */}
-      <div className="container mx-auto px-4 mb-8">
-        <div className="flex justify-center">
-          <div className="relative inline-block group">
-            {/* Animated background glow - pulsing */}
-            <div className="absolute inset-0 bg-gradient-to-r from-primary via-secondary to-primary rounded-2xl blur-2xl opacity-50 animate-pulse-glow scale-110" />
-            
-            {/* Secondary glow layer for depth */}
-            <div className="absolute inset-0 bg-gradient-to-r from-secondary via-primary to-secondary rounded-2xl blur-xl opacity-30 animate-pulse-glow-delayed scale-105" />
-            
-            {/* Main title container */}
-            <div className="relative bg-gradient-to-r from-primary via-secondary to-primary rounded-2xl px-6 md:px-12 py-5 md:py-6 shadow-2xl overflow-hidden border border-white/20">
-              {/* Shimmer animation overlay */}
-              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent animate-shimmer" />
-              
-              {/* Moving gradient background */}
-              <div className="absolute inset-0 bg-gradient-to-r from-primary/50 via-secondary/50 to-primary/50 animate-gradient-shift opacity-50" />
-              
-              {/* Sparkle effects */}
-              <div className="absolute top-2 left-8 w-2 h-2 bg-white rounded-full animate-sparkle opacity-70" />
-              <div className="absolute bottom-3 right-12 w-1.5 h-1.5 bg-white rounded-full animate-sparkle-delayed opacity-60" />
-              <div className="absolute top-4 right-20 w-1 h-1 bg-white rounded-full animate-sparkle opacity-50" />
-              
-              {/* Title text with gradient color */}
-              <h2 className="relative text-[4.6vw] xl:text-6xl font-heading font-black tracking-wide whitespace-nowrap animate-text-glow bg-gradient-to-r from-yellow-200 via-white to-yellow-200 bg-clip-text text-transparent drop-shadow-lg">
-                KBT AVINYATHON 2027
-              </h2>
-            </div>
-          </div>
+const HeroSection = () => (
+  <section className="event-hero relative overflow-hidden text-white">
+    <svg
+      aria-hidden="true"
+      className="absolute inset-0 hidden h-full w-full opacity-50 lg:block"
+      viewBox="0 0 1672 550"
+      preserveAspectRatio="none"
+      fill="none"
+      stroke="#3897e5"
+      strokeWidth="1.3"
+    >
+      <path d="M0 58 58 0M0 150l26-26V74l44-44h66l30-30M0 204h14l41-43M0 248h22l37 37v70L7 407H0M0 436h40l54 54h47M0 468h31l48 48h113l34 34" />
+      <path d="M766 63l27-27h135l36-36M784 114l60-60h100M1672 380l-50 50v54l-32 32h-102l-34 34M1672 404l-30 30v55l-42 42h-76l-19 19" />
+      <circle cx="55" cy="161" r="6" />
+      <circle cx="59" cy="355" r="6" />
+      <circle cx="147" cy="490" r="6" />
+      <circle cx="762" cy="67" r="6" />
+    </svg>
+
+    <div className="relative mx-auto grid w-[90%] max-w-[1500px] items-center gap-y-8 py-10 lg:grid-cols-[48%_52%] lg:py-[min(3.3vw,55px)]">
+      <div className="mx-auto w-full max-w-[700px] lg:mx-0">
+        <p className="border-l-[0.32em] border-sky-500 pl-[0.7em] text-[clamp(0.75rem,3.5vw,1.4rem)] font-semibold uppercase tracking-widest lg:text-[min(1.34vw,1.4rem)]">
+          State-Level Innovation Challenge
+        </p>
+        <h1 className="mt-[0.25em] font-heading text-[min(8.8vw,4.4rem)] font-extrabold uppercase leading-none tracking-tight lg:text-[min(4.28vw,4.45rem)]">
+          KBT Avinyathon{" "}
+          <span className="block w-fit bg-gradient-to-r from-sky-400 via-indigo-300 to-fuchsia-400 bg-clip-text text-[1.28em] text-transparent">
+            2027
+          </span>
+        </h1>
+        <p className="mt-[0.25em] text-[min(5vw,2.35rem)] font-extrabold leading-tight lg:text-[min(2.25vw,2.35rem)]">
+          Real challenges. Real solutions.
+        </p>
+        <div className="mt-[1.6em] flex flex-col gap-[1em] font-bold sm:flex-row lg:text-[min(1.32vw,1.375rem)]">
+          <Link to="/submit" className="rounded-xl border-2 border-transparent bg-blue-600 px-[1.35em] py-[0.55em] text-center transition-colors hover:bg-blue-700">
+            Submit Problem Statement
+          </Link>
+          <Link to="/#process" className="rounded-xl border-2 border-white px-[1.35em] py-[0.55em] text-center transition-colors hover:bg-white hover:text-slate-950">
+            Explore the Process
+          </Link>
         </div>
       </div>
 
-      {/* Main Hero Content */}
-      <div className="container mx-auto px-4">
-        <div className="grid lg:grid-cols-2 gap-12 items-center">
-          {/* Left Content */}
-          <div className="space-y-6 animate-fade-in text-center lg:text-left">
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-heading font-black leading-tight text-center lg:text-left">
-              <span className="text-foreground">Transform Your</span>
-              <br />
-              <span className="text-gradient">Technological</span>
-              <br />
-              <span className="text-gradient">Challenges</span>
-              <br />
-              <span className="text-foreground">Into Solutions</span>
-            </h1>
-
-            <p className="text-foreground text-lg">
-              <strong>KBTCOE</strong> is organizing a{" "}
-              <strong>State-Level KBT-AVINYATHON 2027</strong> designed to bring
-              together innovative young minds to solve real-world industry problems.
-            </p>
-
-            <div className="space-y-2">
-              <p className="font-semibold text-foreground">The event aims to:</p>
-              <ol className="space-y-1 text-foreground">
-                <li>1. Encourage application of technical knowledge</li>
-                <li>2. Promote creativity and problem-solving</li>
-                <li>3. Connect students with industrial challenges</li>
-                <li>4. Build a strong industry–academia ecosystem</li>
-              </ol>
-            </div>
-
-            <p className="text-muted-foreground">
-              Connect with brilliant innovators ready to tackle your problems.
-              Submit up to two problem statements by 20 January 2027. Final evaluation and winner announcement take place on 13 March 2027.
-            </p>
-
-            <div className="flex flex-wrap gap-4">
-              <Link to="/submit">
-                <Button size="lg" className="gradient-cta text-primary-foreground font-semibold px-8 py-6 text-lg rounded-xl hover:opacity-90 transition-opacity">
-                  Submit Problem Statement
-                  <ArrowRight className="ml-2 w-5 h-5" />
-                </Button>
-              </Link>
-              <Button 
-                size="lg" 
-                variant="outline" 
-                className="px-8 py-6 text-lg rounded-xl border-2 border-foreground text-foreground hover:bg-muted"
-                onClick={() => {
-                  const element = document.getElementById("process");
-                  if (element) {
-                    element.scrollIntoView({ behavior: "smooth" });
-                  }
-                }}
-              >
-                Learn How It Works
-              </Button>
-            </div>
-          </div>
-
-          {/* Right Content - Image */}
-          <div className="relative animate-slide-in-right">
-            <div className="relative rounded-3xl overflow-hidden shadow-2xl">
-              <svg viewBox="98 47 1014 594" role="img" aria-label="Students working together on a wheeled robot with two laptops" className="w-full">
-                <image href={hackathonHero} width="1165" height="676" />
-              </svg>
-              {/* Floating Badge */}
-              <div className="absolute bottom-6 left-6 glass-card rounded-xl px-4 py-3 flex items-center gap-2">
-                <CheckCircle2 className="w-6 h-6 text-success" />
-                <span className="font-medium text-foreground">Rapid Solutions</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-};
+      <svg viewBox="22 40 1106 609" role="img" aria-label="Students working together on a wheeled robot with two laptops" className="mx-auto w-full max-w-[700px] lg:max-w-none">
+        <defs>
+          <clipPath id="hero-photo">
+            <path d="M170 40H1065A63 63 0 0 1 1128 103V586A63 63 0 0 1 1065 649H96Q14 649 23 569L87 114Q97 40 170 40Z" />
+          </clipPath>
+        </defs>
+        <image href={hackathonHero} width="1165" height="676" clipPath="url(#hero-photo)" />
+      </svg>
+    </div>
+  </section>
+);
 
 export default HeroSection;

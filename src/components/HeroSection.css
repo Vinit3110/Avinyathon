@@ -1,0 +1,7 @@
+.event-hero {
+  background:
+    radial-gradient(ellipse 28% 45% at 91% 21%, #9745ff, transparent 82%),
+    radial-gradient(ellipse 27% 68% at 98% 43%, #067fa5, transparent 78%),
+    radial-gradient(ellipse 46% 85% at 72% 82%, #142965, transparent),
+    #04152b;
+}
