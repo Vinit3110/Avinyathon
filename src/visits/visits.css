@@ -1,0 +1,217 @@
+.facultyPage {
+  --ink: #17243d;
+  --sub: #58677f;
+  --line: #dbe2ef;
+  --panel: #fff;
+  --wash: #f0f4fc;
+  --accent: #4942c8;
+  background: linear-gradient(165deg, #e9edff, #f6f8fc 42%);
+  min-height: 100dvh;
+  font:
+    16px/1.5 system-ui,
+    sans-serif;
+  color: var(--ink);
+  padding-bottom: 30px;
+}
+.facultyPage header,
+.facultyPage main {
+  width: min(100%, 760px);
+  margin: auto;
+  padding: 16px;
+}
+.facultyPage header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.facultyPage header img {
+  width: 55px;
+  height: 55px;
+}
+.facultyPage header button {
+  margin-left: auto;
+}
+.facultyPage main {
+  padding-top: 0;
+}
+.visits {
+  overflow-wrap: anywhere;
+}
+.visits h1 {
+  font: 700 clamp(24px, 4vw, 32px) / 1.25 system-ui;
+  letter-spacing: -0.04em;
+  margin: 12px 0 6px;
+}
+.visits h2 {
+  font: 650 18px/1.4 system-ui;
+  margin: 0 0 14px;
+}
+.visits small,
+.visits p {
+  display: block;
+  font-size: 14px;
+  color: var(--sub);
+  white-space: pre-wrap;
+}
+.visits fieldset {
+  min-width: 0;
+}
+.visits .vBar,
+.visits .vTabs,
+.visits button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.visits .vBar {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin: 14px 0;
+  width: 100%;
+  text-align: left;
+}
+.visits .vTabs {
+  padding: 5px;
+  border-radius: 14px;
+  background: var(--wash);
+  border: 1px solid var(--line);
+  margin: 0 0 20px;
+}
+.visits button,
+.visits a {
+  color: var(--accent);
+  min-height: 44px;
+  font-weight: 600;
+  justify-content: center;
+  font-size: 15px;
+}
+.visits button:disabled {
+  opacity: 0.6;
+}
+.visits .vTabs button {
+  flex: 1;
+  border-radius: 10px;
+  color: var(--sub);
+}
+.visits .vTabs [aria-pressed="true"] {
+  background: var(--panel);
+  color: var(--accent);
+  box-shadow: 0 2px 5px #14236916;
+}
+.visits .vCard,
+.visits .vList details {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  padding: clamp(14px, 3vw, 22px);
+  border-radius: 16px;
+  margin: 14px 0;
+  box-shadow: 0 4px 18px #14236905;
+}
+.visits .vGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(235px, 100%), 1fr));
+  gap: 0 14px;
+  align-items: end;
+}
+.visits label {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+  font-size: 14px;
+  min-width: 0;
+  margin: 8px 0;
+}
+.visits :is(input, select, textarea) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: 400;
+  min-height: 46px;
+  padding: 9px 12px;
+  color: var(--ink);
+}
+.visits :focus-visible {
+  outline: 3px solid #817afa;
+  outline-offset: 1px;
+}
+.visits .vAction {
+  background: #4942c8;
+  color: white;
+  border-radius: 12px;
+  min-height: 48px;
+  width: 100%;
+  margin: 8px 0;
+}
+.visits .vMatches {
+  padding: 10px 14px;
+  background: var(--wash);
+  border-radius: 12px;
+}
+.visits .vMatches button {
+  text-align: left;
+}
+.visits .vSave {
+  position: sticky;
+  bottom: 0;
+  background: #f6f8fc;
+  padding: 4px 0 max(4px, env(safe-area-inset-bottom));
+}
+.visits .vSuccess {
+  display: flex;
+  gap: 10px;
+  color: #106446;
+  background: #e2fbef;
+}
+.visits [role="alert"] {
+  color: #cc4343;
+  font-weight: 600;
+}
+.visits .vList summary {
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+.visits .vList time {
+  white-space: nowrap;
+  font-size: 13px;
+  color: var(--sub);
+}
+.visits .vList summary:after {
+  content: "+";
+  color: var(--accent);
+  font-weight: 700;
+}
+.visits .vList summary span {
+  flex: 1;
+}
+.visits .vList details[open] summary:after {
+  content: "−";
+}
+.visits .vList details div {
+  border-top: 1px solid var(--line);
+  margin-top: 14px;
+  padding-top: 12px;
+}
+.visits .vList a {
+  display: flex;
+  align-items: center;
+}
+@media (max-width: 500px) {
+  .visits .vTabs button {
+    font-size: 14px;
+  }
+  .facultyPage header {
+    gap: 8px;
+  }
+  .visits .vGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .visits .vTabs {
+    gap: 2px;
+  }
+}

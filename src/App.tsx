@@ -11,6 +11,7 @@ import NotFound from "./pages/NotFound";
 import ScrollToTop from "./components/ScrollToTop";
 import { lazy, Suspense } from "react";
 
+const Faculty = lazy(() => import("./visits/Faculty"));
 const Access = lazy(() => import("./admin/Access"));
 const Admin = lazy(() => import("./admin/Admin"));
 
@@ -28,6 +29,7 @@ const App = () => (
           <Route path="/submit" element={<SubmitProblem />} />
           <Route path="/rules" element={<Rules />} />
           <Route path="/contact" element={<ContactUs />} />
+          <Route path="/faculty" element={<Suspense><Faculty /></Suspense>} />
           <Route path="/admin/:section?" element={<Suspense fallback={<p role="status">Loading workspace…</p>}><Access /></Suspense>} />
           {import.meta.env.DEV && <Route path="/admin-demo/:section?" element={<Suspense><Admin /></Suspense>} />}
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}

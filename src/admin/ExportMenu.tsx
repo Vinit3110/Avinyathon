@@ -35,7 +35,7 @@ async function excel(title: string, values: string[][]) {
   ).toBlob();
 }
 
-async function word(title: string, [headers, ...records]: string[][]) {
+async function word(title: string, outreach: boolean, [headers, ...records]: string[][]) {
   const { Document, Packer, Paragraph, TextRun, Footer, PageNumber, AlignmentType } = await import("docx");
   const generated = new Date().toLocaleDateString("en-GB", {
     timeZone: "Asia/Kolkata",
@@ -57,7 +57,12 @@ async function word(title: string, [headers, ...records]: string[][]) {
                 alignment: AlignmentType.RIGHT,
                 children: [
                   new TextRun({
-                    children: ["Avinyathon 2027   /   Demo data    •    ", PageNumber.CURRENT],
+                    children: [
+                      outreach
+                        ? "Avinyathon 2027 / Faculty visits   "
+                        : "Avinyathon 2027   /   Demo data    •    ",
+                      PageNumber.CURRENT,
+                    ],
                     color: "64748B",
                     size: 18,
                   }),
@@ -70,7 +75,9 @@ async function word(title: string, [headers, ...records]: string[][]) {
           new Paragraph({
             children: [
               new TextRun({
-                text: "KBT AVINYATHON 2027     /     DEMO REPORT",
+                text: outreach
+                  ? "KBT AVINYATHON 2027   /   FACULTY VISITS"
+                  : "KBT AVINYATHON 2027     /     DEMO REPORT",
                 bold: true,
                 color: "5445B7",
                 size: 20,
@@ -108,17 +115,15 @@ async function word(title: string, [headers, ...records]: string[][]) {
                       keepLines: true,
                       children: [
                         new TextRun({ text: headers[j] + "   ", bold: true, color: "34435D", size: 21 }),
-                        ...value
-                          .split(/\r?\n/)
-                          .map(
-                            (line, k) =>
-                              new TextRun({
-                                text: line || "—",
-                                break: k ? 1 : 0,
-                                size: 21,
-                                color: "24304A",
-                              }),
-                          ),
+                        ...value.split(/\r?\n/).map(
+                          (line, k) =>
+                            new TextRun({
+                              text: line || "—",
+                              break: k ? 1 : 0,
+                              size: 21,
+                              color: "24304A",
+                            }),
+                        ),
                       ],
                     }),
                   ],
@@ -131,8 +136,8 @@ async function word(title: string, [headers, ...records]: string[][]) {
   return Packer.toBlob(doc);
 }
 
-type Props = { title: string; section: string; count: number; rows: () => string[][] };
-export function ExportMenu({ title, section, count, rows }: Props) {
+type Props = { outreach?: boolean; title: string; section: string; count: number; rows: () => string[][] };
+export function ExportMenu({ outreach = false, title, section, count, rows }: Props) {
   const menu = useRef<HTMLDetailsElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
@@ -154,8 +159,12 @@ export function ExportMenu({ title, section, count, rows }: Props) {
           ? csv(values)
           : format === "xlsx"
             ? await excel(title, values)
-            : await word(title, values);
-      download("avinyathon-demo-" + section + "." + format, contents, "text/csv");
+            : await word(title, outreach, values);
+      download(
+        (outreach ? "avinyathon-" : "avinyathon-demo-") + section + "." + format,
+        contents,
+        "text/csv",
+      );
     } catch {
       setError(true);
     } finally {

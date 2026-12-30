@@ -21,12 +21,13 @@ declare global {
 
 type Page = { email: string; expires: number; registrations: Registration[]; next: string | null };
 export type Session = Omit<Page, "next"> & {
+  token: string;
   logout: () => void;
   loadDocument: LoadDocument;
   refresh: () => void;
 };
 
-function Login({ signIn }: { signIn: (value: string) => void }) {
+export function Login({ signIn }: { signIn: (value: string) => void }) {
   const button = useRef<HTMLDivElement>(null);
   const [error, fail] = useState("");
   const [loading, setLoading] = useState(true);
@@ -140,6 +141,7 @@ export default function Access() {
       <Admin
         session={{
           ...page,
+          token,
           async loadDocument(id, slot, signal) {
             const res = await fetch("/api/admin/document?" + new URLSearchParams({ id, slot }), {
               headers: { Authorization: "Bearer " + token },

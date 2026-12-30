@@ -34,6 +34,7 @@ import { seed, review, paymentStates, problemStates, type Registration, type Wor
 import { ExportMenu } from "./ExportMenu";
 import { ReviewPanel, type Selection } from "./ReviewPanel";
 import "./admin.css";
+import {Committee} from "../visits/Visits";
 import type { Session } from "./Access";
 
 const pages = [
@@ -148,6 +149,7 @@ function Sidebar({
           {id === "payments" && pending > 0 && <b>{pending}</b>}
         </NavLink>
       ))}
+      {live && <NavLink to="/admin/visits" onClick={close} title="Faculty visits" aria-label="Faculty visits"><ClipboardList/><span>Faculty visits</span></NavLink>}
       <div className="push" />
       {!live && (
         <div className="demo">
@@ -228,8 +230,9 @@ export default function Admin({ session }: { session?: Session }) {
     commit(seed(), "Sample data restored");
     setParams({});
   }
-  if (index < 0 || (live && index > 4)) return <Navigate replace to={path("overview", live)} />;
-  const title = pages[index][1];
+  const outreach=live && section==="visits";
+  if (!outreach && (index < 0 || (live && index > 4))) return <Navigate replace to={path("overview", live)} />;
+  const title = outreach?"Faculty visits":pages[index][1];
   const all = regs.flatMap((r) => r.problems);
   const pending = regs.filter((r) => r.payment === "Awaiting verification").length;
   const cards = [
@@ -401,7 +404,7 @@ export default function Admin({ session }: { session?: Session }) {
           <span className="tag">
             {live ? (
               <>
-                <ShieldCheck /> Read only
+                <ShieldCheck /> {outreach?"Committee":"Read only"}
               </>
             ) : (
               <>
@@ -436,7 +439,7 @@ export default function Admin({ session }: { session?: Session }) {
             </div>
           </div>
         </header>
-        <main>
+        <main>{outreach?<Committee token={session.token}/>:<>
           <div className="intro">
             <div>
               <h1>{title}</h1>
@@ -652,7 +655,7 @@ export default function Admin({ session }: { session?: Session }) {
               </span>
             </div>
           )}
-        </main>
+        </>}</main>
       </div>
       {message && (
         <div className="notice" role="status">
