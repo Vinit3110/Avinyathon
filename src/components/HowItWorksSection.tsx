@@ -1,4 +1,4 @@
-import { Rocket, ArrowRight, ArrowDown } from "lucide-react";
+import { Rocket, ArrowDown } from "lucide-react";
 
 const steps = [
   {
@@ -52,9 +52,6 @@ const steps = [
 ];
 
 const HowItWorksSection = () => {
-  // Get bottom row steps in reverse order (8, 7, 6, 5)
-  const bottomRowSteps = [...steps.slice(4, 8)].reverse();
-
   return (
     <section id="process" className="py-12 bg-muted/30">
       <div className="container mx-auto px-4">
@@ -76,18 +73,23 @@ const HowItWorksSection = () => {
           </p>
         </div>
 
-        {/* Process Flow Timeline */}
-        <div className="max-w-5xl mx-auto">
-          {/* Top Row: Steps 1-4 */}
-          <div className="grid md:grid-cols-4 gap-4">
-            {steps.slice(0, 4).map((step, index) => (
-              <div key={index} className="relative">
-                <div
-                  className={`bg-background rounded-2xl p-5 shadow-lg border ${
-                    index === 3 ? "border-primary border-2" : "border-border"
-                  } hover:shadow-xl transition-all duration-300 h-full`}
-                >
-                  <div className="step-badge mb-4 mx-auto text-sm">
+        {/* Keep the reading order chronological while the second row runs right to left. */}
+        <div className="mx-auto grid max-w-5xl gap-x-8 gap-y-10 md:grid-cols-4">
+          {steps.map((step) => {
+            const winner = step.number === 8;
+            const border = winner ? "border-green-500 ring-1 ring-inset ring-green-500" : step.number === 4 ? "border-primary ring-1 ring-inset ring-primary" : "border-border";
+            const bottomRowOrder = ["md:order-4", "md:order-3", "md:order-2", "md:order-1"];
+            const direction = step.number < 4
+              ? "md:left-full md:top-1/2 md:mt-0 md:ml-4 md:-rotate-90"
+              : step.number === 4 ? "" : "md:left-0 md:top-1/2 md:mt-0 md:-ml-4 md:rotate-90";
+
+            return (
+              <div
+                key={step.number}
+                className={`relative ${bottomRowOrder[step.number - 5] ?? ""}`}
+              >
+                <div className={`flex h-full flex-col rounded-2xl border bg-background p-5 shadow-lg transition-shadow duration-300 hover:shadow-xl md:px-2 lg:px-4 ${border}`}>
+                  <div className={`step-badge mb-4 mx-auto text-sm ${winner ? "!bg-green-500" : ""}`}>
                     {step.number}<sup>{["st", "nd", "rd"][step.number - 1] ?? "th"}</sup>
                   </div>
                   <h3 className="text-base font-heading font-bold text-center mb-2 text-foreground">
@@ -96,89 +98,22 @@ const HowItWorksSection = () => {
                   <p className="text-muted-foreground text-center text-xs mb-3">
                     {step.description}
                   </p>
-                  <div className="text-center">
-                    <span className="inline-block text-balance bg-primary/10 text-primary text-xs font-semibold px-3 py-1 rounded-full">
+                  <div className="mt-auto flex justify-center text-center">
+                    <span className={`inline-block text-balance text-xs font-semibold px-3 py-1 rounded-full ${winner ? "bg-green-500/10 text-green-600" : "bg-primary/10 text-primary"}`}>
                       {step.date}
                     </span>
                   </div>
                 </div>
-
-                {/* Horizontal Arrow between cards 1-2, 2-3, 3-4 */}
-                {index < 3 && (
-                  <div className="hidden md:flex absolute top-1/2 -right-4 -translate-y-1/2 z-20 items-center justify-center w-8">
-                    <ArrowRight
-                      className="w-6 h-6 text-primary"
-                      strokeWidth={3}
-                    />
-                  </div>
+                {!winner && (
+                  <ArrowDown
+                    aria-hidden="true"
+                    strokeWidth={3}
+                    className={`absolute left-1/2 top-full mt-5 size-6 -translate-x-1/2 -translate-y-1/2 text-primary ${direction}`}
+                  />
                 )}
               </div>
-            ))}
-          </div>
-
-          {/* Connector Arrow: from step 4 down to step 5 (on the right side) */}
-          <div className="hidden md:flex justify-end pr-[calc(12.5%-8px)] my-4">
-            <div className="flex flex-col items-center">
-              <div className="w-1 h-6 bg-primary rounded-full"></div>
-              <ArrowDown className="w-6 h-6 text-primary -mt-1" strokeWidth={3} />
-            </div>
-          </div>
-
-          {/* Mobile connector */}
-          <div className="flex justify-center my-6 md:hidden">
-            <div className="flex flex-col items-center">
-              <div className="w-1 h-6 bg-primary rounded-full"></div>
-              <ArrowDown className="w-6 h-6 text-primary -mt-1" strokeWidth={3} />
-            </div>
-          </div>
-
-          {/* Bottom Row: Steps 8, 7, 6, 5 (reversed display, so flow is 5→6→7→8 from right to left) */}
-          <div className="flex flex-col-reverse md:grid md:grid-cols-4 gap-4">
-            {bottomRowSteps.map((step, index) => (
-              <div key={index} className="relative">
-                <div
-                  className={`bg-background rounded-2xl p-5 shadow-lg border ${
-                    step.number === 8 ? "border-green-500 border-2" : "border-border"
-                  } hover:shadow-xl transition-all duration-300 h-full`}
-                >
-                  <div
-                    className={`step-badge mb-4 mx-auto text-sm ${
-                      step.number === 8 ? "!bg-green-500" : ""
-                    }`}
-                  >
-                    {step.number}<sup>{["st", "nd", "rd"][step.number - 1] ?? "th"}</sup>
-                  </div>
-                  <h3 className="text-base font-heading font-bold text-center mb-2 text-foreground">
-                    {step.title}
-                  </h3>
-                  <p className="text-muted-foreground text-center text-xs mb-3">
-                    {step.description}
-                  </p>
-                  <div className="text-center">
-                    <span
-                      className={`inline-block text-xs font-semibold px-3 py-1 rounded-full ${
-                        step.number === 8
-                          ? "bg-green-500/10 text-green-600"
-                          : "bg-primary/10 text-primary"
-                      }`}
-                    >
-                      {step.date}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Arrows pointing LEFT between cards (5←6←7←8) - show between 8-7, 7-6, 6-5 */}
-                {index > 0 && (
-                  <div className="hidden md:flex absolute top-1/2 -left-4 -translate-y-1/2 z-20 items-center justify-center w-8">
-                    <ArrowRight
-                      className="w-6 h-6 text-primary rotate-180"
-                      strokeWidth={3}
-                    />
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
+            );
+          })}
         </div>
       </div>
     </section>
