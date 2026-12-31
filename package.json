@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "sandbox": "vite build --mode sandbox --outDir .wrangler/registration-ui && node scripts/sandbox.mjs",
+    "sandbox:fresh": "npm run sandbox -- --fresh",
     "build": "vite build",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
@@ -20,21 +22,29 @@
     "@tanstack/react-query": "^5.83.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "docx": "^9.22.0",
+    "jose": "^6.3.1",
     "lucide-react": "^0.462.0",
     "next-themes": "^0.3.0",
+    "papaparse": "^5.7.2",
+    "pdfjs-dist": "^6.5.438",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-hook-form": "^7.94.0",
     "react-router-dom": "^7.18.8",
+    "read-excel-file": "^9.3.33",
     "sonner": "^1.7.4",
     "tailwind-merge": "^2.6.0",
+    "write-excel-file": "^4.1.24",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@eslint/js": "^9.32.0",
     "@types/node": "^22.16.5",
+    "@types/papaparse": "^5.5.3",
     "@types/react": "^18.3.23",
     "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^6.0.0",
     "autoprefixer": "^10.4.21",
     "eslint": "^9.32.0",
     "eslint-plugin-react-hooks": "^5.2.0",
@@ -45,7 +55,6 @@
     "tailwindcss-animate": "^1.0.7",
     "typescript": "^5.8.3",
     "typescript-eslint": "^8.38.0",
-    "vite": "^8.4.5",
-    "@vitejs/plugin-react": "^6.0.0"
+    "vite": "^8.4.5"
   }
 }

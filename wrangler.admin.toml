@@ -1,0 +1,21 @@
+# Local administrator review only. Never deploy this configuration.
+name = "avinyathon-admin-local"
+main = "server/admin-preview.js"
+compatibility_date = "2026-02-01"
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "avinyathon-2027"
+database_id = "96684e5d-a87f-4454-b88b-e97f76f490cb"
+remote = true
+
+[[kv_namespaces]]
+binding = "FILES"
+id = "09b191ad9bff439e81c0da6f86f84ad8"
+remote = true

@@ -27,8 +27,10 @@ async function extension(file, max) {
   return ext;
 }
 
-export async function onRequestPost({request, env}) {
-  if (!intakeOpen())
+export const onRequestPost = context => submitRegistration(context, Date.now());
+
+export async function submitRegistration({request, env}, now) {
+  if (!intakeOpen(now))
     return fail("Industry submissions are closed.",403);
   if (request.headers.get("origin") !== new URL(request.url).origin)
     return fail("Please use the official registration form.",403);
