@@ -110,6 +110,7 @@ if (!tables.includes("visit_links")) {
   writeFileSync(root + "/faculty.sql", files.map(read).join("\n"));
   run("d1 execute DB --local --file " + root + "/faculty.sql");
 }
+run("d1 execute DB --local --file faculty-access.sql");
 if (seedOnly) process.exit(0);
 console.log("Local testing only. Open http://localhost:8787/admin, /faculty or /submit. Do not pay.");
 run("dev --ip 127.0.0.1 --port 8787 --show-interactive-dev-session=false");

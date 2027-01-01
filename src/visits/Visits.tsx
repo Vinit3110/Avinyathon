@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ExportMenu } from "../admin/ExportMenu";
 import "./visits.css";
 
+import { Requests } from "./Requests";
 import Directory from "./Directory";
 import { responses } from "./responses.js";
 import { useVisits, type Visit, type Data } from "./useVisits";
@@ -190,11 +191,14 @@ export function Committee({ token, inspect }: { token: string; inspect: (id: str
     };
   });
   const summary = tab === "Faculty";
+  const reviewing = tab === "Access requests";
+  const pending = data.requests?.filter((r) => r.state === "Pending").length || 0;
   function report() {
     return summary
       ? [
           [
-            "Faculty",
+            "Faculty ID",
+            "Email",
             "Name",
             "Department",
             "Designation",
@@ -204,6 +208,7 @@ export function Committee({ token, inspect }: { token: string; inspect: (id: str
             "Last visit",
           ],
           ...counts.map((m) => [
+            m.facultyId || "",
             m.email,
             m.name,
             m.department,
@@ -274,16 +279,18 @@ export function Committee({ token, inspect }: { token: string; inspect: (id: str
         <button type="button" disabled={busy} onClick={retry}>
           Refresh visits
         </button>
-        <ExportMenu
-          outreach
-          title={summary ? "Faculty summary" : "Industry visits"}
-          section={summary ? "faculty-summary" : "visits"}
-          count={summary ? counts.length : rows.length}
-          rows={report}
-        />
+        {!reviewing && (
+          <ExportMenu
+            outreach
+            title={summary ? "Faculty summary" : "Industry visits"}
+            section={summary ? "faculty-summary" : "visits"}
+            count={summary ? counts.length : rows.length}
+            rows={report}
+          />
+        )}
       </div>
       <div className="vTabs">
-        {["Visits", "Industries", "Faculty"].map((t) => (
+        {["Visits", "Industries", "Faculty", "Access requests"].map((t) => (
           <button
             key={t}
             aria-pressed={tab === t}
@@ -293,162 +300,174 @@ export function Committee({ token, inspect }: { token: string; inspect: (id: str
             }}
           >
             {t}
+            {t === "Access requests" && pending > 0 && <span className="requestState">{pending}</span>}
           </button>
         ))}
       </div>
-      {summary && !data.faculty.some((m) => m.email === data.email) && (
-        <p>To log your own visits, add your approved Google account as a faculty profile.</p>
-      )}
-      {summary && <Directory save={save} busy={busy} members={data.faculty} />}
-      <div className="vGrid vCard">
-        {!summary && (
-          <>
-            <label>
-              Search
-              <input
-                type="search"
-                value={search}
-                onChange={(e) => find(e.target.value)}
-                placeholder="Industry, faculty or contact"
-              />
-            </label>
-            <label>
-              Faculty
-              <select value={faculty} onChange={(e) => choose(e.target.value)}>
-                <option value="">All faculty</option>
-                {data.faculty.map((m) => (
-                  <option key={m.email} value={m.email}>
-                    {m.name} · {m.email}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Industry
-              <select value={site} onChange={(e) => pick(e.target.value)}>
-                <option value="">All industries</option>
-                {data.sites.map((s) => (
-                  <option key={s.site} value={s.site}>
-                    {s.industry} · {s.location}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </>
-        )}
-        <label>
-          Industry response
-          <select value={response} onChange={(e) => respond(e.target.value)}>
-            <option value="">All responses</option>
-            {["No response yet", ...responses].map((r) => (
-              <option key={r}>{r}</option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Follow-up
-          <select value={due} onChange={(e) => setDue(e.target.value)}>
-            <option value="">All dates</option>
-            <option>Scheduled</option>
-            <option>Due today or earlier</option>
-          </select>
-        </label>
-        <label>
-          Department
-          <select value={department} onChange={(e) => dept(e.target.value)}>
-            <option value="">All departments</option>
-            {[...new Set(data.faculty.map((m) => m.department).filter(Boolean))].sort().map((d) => (
-              <option key={d}>{d}</option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Registration
-          <select value={linked} onChange={(e) => setLinked(e.target.value)}>
-            <option value="">All visits</option>
-            <option>Linked</option>
-            <option>Unlinked</option>
-          </select>
-        </label>
-        <label>
-          From
-          <input type="date" value={from} max={to} onChange={(e) => start(e.target.value)} />
-        </label>
-        <label>
-          Through
-          <input type="date" min={from} value={to} onChange={(e) => end(e.target.value)} />
-        </label>
-        <button onClick={clear}>Clear filters</button>
-      </div>
-      {error && <p role="alert">{error}</p>}
-      <div className="vBar">
-        <strong>
-          {rows.length} visits · {new Set(rows.map((v) => v.site)).size} industry sites
-        </strong>
-      </div>
-      {summary ? (
-        counts.map((m) => (
-          <div key={m.email} className="vCard vBar">
-            <div>
-              <strong>{m.name}</strong>
-              <small>{m.email}</small>
-              <small>{[m.designation, m.department].filter(Boolean).join(" / ")}</small>
-              <small>
-                {m.total} visits · {m.sites} sites · Last visit {m.last || "—"}
-              </small>
-            </div>
-            <button
-              onClick={() => {
-                view("Visits");
-                choose(m.email);
-              }}
-            >
-              View visits
-            </button>
-            <button
-              disabled={busy}
-              onClick={() => {
-                if (confirm((m.active ? "Deactivate " : "Activate ") + m.email + "?"))
-                  save({
-                    email: m.email,
-                    name: m.name,
-                    department: m.department,
-                    designation: m.designation,
-                    active: !m.active,
-                  });
-              }}
-            >
-              {m.active ? "Deactivate" : "Activate"}
-            </button>
-          </div>
-        ))
-      ) : tab === "Industries" && !site ? (
-        <>
-          {!rows.length && <p>No matching sites.</p>}
-          {data.sites.map((s) => {
-            const list = rows.filter((v) => v.site === s.site);
-            return list.length ? (
-              <button className="vCard vBar" key={s.site} onClick={() => pick(s.site)}>
-                <span>
-                  {s.industry}
-                  <small>
-                    {s.location} · {s.sector}
-                  </small>
-                </span>
-                <span>{list.length} visits →</span>
-              </button>
-            ) : null;
-          })}
-        </>
+      {reviewing ? (
+        <Requests data={data} busy={busy} save={save} error={error} retry={retry} />
       ) : (
-        <History
-          inspect={inspect}
-          data={data}
-          rows={rows}
-          names={names}
-          busy={busy}
-          link={(id, registration) => save({ action: "link", id, registration })}
-        />
+        <>
+          {summary && (
+            <p>
+              Only @kbtcoe.org Workspace accounts can log visits. IDs are assigned automatically and visible
+              to administrators only.
+            </p>
+          )}
+          {summary && <Directory save={save} busy={busy} members={data.faculty} />}
+          <div className="vGrid vCard">
+            {!summary && (
+              <>
+                <label>
+                  Search
+                  <input
+                    type="search"
+                    value={search}
+                    onChange={(e) => find(e.target.value)}
+                    placeholder="Industry, faculty or contact"
+                  />
+                </label>
+                <label>
+                  Faculty
+                  <select value={faculty} onChange={(e) => choose(e.target.value)}>
+                    <option value="">All faculty</option>
+                    {data.faculty.map((m) => (
+                      <option key={m.email} value={m.email}>
+                        {m.facultyId} {m.name} · {m.email}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  Industry
+                  <select value={site} onChange={(e) => pick(e.target.value)}>
+                    <option value="">All industries</option>
+                    {data.sites.map((s) => (
+                      <option key={s.site} value={s.site}>
+                        {s.industry} · {s.location}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </>
+            )}
+            <label>
+              Industry response
+              <select value={response} onChange={(e) => respond(e.target.value)}>
+                <option value="">All responses</option>
+                {["No response yet", ...responses].map((r) => (
+                  <option key={r}>{r}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Follow-up
+              <select value={due} onChange={(e) => setDue(e.target.value)}>
+                <option value="">All dates</option>
+                <option>Scheduled</option>
+                <option>Due today or earlier</option>
+              </select>
+            </label>
+            <label>
+              Department
+              <select value={department} onChange={(e) => dept(e.target.value)}>
+                <option value="">All departments</option>
+                {[...new Set(data.faculty.map((m) => m.department).filter(Boolean))].sort().map((d) => (
+                  <option key={d}>{d}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Registration
+              <select value={linked} onChange={(e) => setLinked(e.target.value)}>
+                <option value="">All visits</option>
+                <option>Linked</option>
+                <option>Unlinked</option>
+              </select>
+            </label>
+            <label>
+              From
+              <input type="date" value={from} max={to} onChange={(e) => start(e.target.value)} />
+            </label>
+            <label>
+              Through
+              <input type="date" min={from} value={to} onChange={(e) => end(e.target.value)} />
+            </label>
+            <button onClick={clear}>Clear filters</button>
+          </div>
+          {error && <p role="alert">{error}</p>}
+          <div className="vBar">
+            <strong>
+              {rows.length} visits · {new Set(rows.map((v) => v.site)).size} industry sites
+            </strong>
+          </div>
+          {summary ? (
+            counts.map((m) => (
+              <div key={m.email} className="vCard vBar">
+                <div>
+                  <strong>
+                    {m.facultyId} · {m.name}
+                  </strong>
+                  <small>{m.email}</small>
+                  <small>{[m.designation, m.department].filter(Boolean).join(" / ")}</small>
+                  <small>
+                    {m.total} visits · {m.sites} sites · Last visit {m.last || "—"}
+                  </small>
+                </div>
+                <button
+                  onClick={() => {
+                    view("Visits");
+                    choose(m.email);
+                  }}
+                >
+                  View visits
+                </button>
+                <button
+                  disabled={busy || !m.email.endsWith("@kbtcoe.org")}
+                  onClick={() => {
+                    if (confirm((m.active ? "Deactivate " : "Activate ") + m.email + "?"))
+                      save({
+                        email: m.email,
+                        name: m.name,
+                        department: m.department,
+                        designation: m.designation,
+                        active: !m.active,
+                      });
+                  }}
+                >
+                  {!m.email.endsWith("@kbtcoe.org") ? "Outside domain" : m.active ? "Deactivate" : "Activate"}
+                </button>
+              </div>
+            ))
+          ) : tab === "Industries" && !site ? (
+            <>
+              {!rows.length && <p>No matching sites.</p>}
+              {data.sites.map((s) => {
+                const list = rows.filter((v) => v.site === s.site);
+                return list.length ? (
+                  <button className="vCard vBar" key={s.site} onClick={() => pick(s.site)}>
+                    <span>
+                      {s.industry}
+                      <small>
+                        {s.location} · {s.sector}
+                      </small>
+                    </span>
+                    <span>{list.length} visits →</span>
+                  </button>
+                ) : null;
+              })}
+            </>
+          ) : (
+            <History
+              inspect={inspect}
+              data={data}
+              rows={rows}
+              names={names}
+              busy={busy}
+              link={(id, registration) => save({ action: "link", id, registration })}
+            />
+          )}
+        </>
       )}
     </div>
   );

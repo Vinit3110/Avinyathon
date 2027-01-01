@@ -1,3 +1,4 @@
+import { campusEmail, applicant, review, requestList } from "./faculty-access.js";
 import { responses } from "../src/visits/responses.js";
 import { z } from "zod";
 import { roleFor } from "./workflow.js";
@@ -9,7 +10,7 @@ const email = z.string().trim().toLowerCase().email().max(254);
 const member = z
   .object({
     name: required,
-    email,
+    email: campusEmail,
     department: field.default(""),
     designation: field.default(""),
     active: z.boolean(),
@@ -59,11 +60,17 @@ export async function visitsRequest(ctx, admin, keys, sandbox = false) {
       return reply(403, { error: "Administrator access required." });
     let name;
     if (!admin) {
-      if (!user.email.endsWith("@gmail.com") && !user.hostedDomain) return denied();
-      const row = await DB.prepare("SELECT name,google_id FROM faculty WHERE email=? AND active=1")
+      if (user.hostedDomain !== "kbtcoe.org" || !campusEmail.safeParse(user.email).success)
+        return reply(403, { error: "Sign in with your @kbtcoe.org Google Workspace account." });
+      const row = await DB.prepare("SELECT name,google_id,active FROM faculty WHERE email=?")
         .bind(user.email)
         .first();
-      if (!row || (row.google_id && row.google_id !== user.sub)) return denied();
+      if (!row) {
+        const linked = await DB.prepare("SELECT 1 FROM faculty WHERE google_id=?").bind(user.sub).first();
+        if (linked) return denied();
+        return await applicant(ctx, user);
+      }
+      if (!row.active || (row.google_id && row.google_id !== user.sub)) return denied();
       if (!row.google_id) {
         const linked = await DB.prepare(
           "UPDATE OR IGNORE faculty SET google_id=? WHERE email=? AND active=1 AND google_id IS NULL",
@@ -88,6 +95,7 @@ export async function visitsRequest(ctx, admin, keys, sandbox = false) {
       } catch {
         return reply(400, { error: "Invalid request" });
       }
+      if (admin && body?.action === "review") return await review(ctx, user, body);
       if (admin && body?.action === "link") {
         const parsed = z
           .object({ action: z.literal("link"), id: z.string().uuid(), registration: z.string().max(100) })
@@ -123,7 +131,7 @@ export async function visitsRequest(ctx, admin, keys, sandbox = false) {
         );
       } else if (admin) {
         const parsed = member.safeParse(body);
-        if (!parsed.success) return reply(400, { error: "Enter a name and valid Google account email." });
+        if (!parsed.success) return reply(400, { error: "Enter a name and @kbtcoe.org email." });
         const m = parsed.data;
         await DB.prepare(
           "INSERT INTO faculty(email,name,active,department,designation) VALUES(?,?,?,?,?) ON CONFLICT(email) DO UPDATE SET name=excluded.name,active=excluded.active,department=excluded.department,designation=excluded.designation",
@@ -217,7 +225,7 @@ export async function visitsRequest(ctx, admin, keys, sandbox = false) {
     const faculty = admin
       ? (
           await DB.prepare(
-            "SELECT email,name,active,department,designation FROM faculty ORDER BY name",
+            "SELECT f.email,f.name,f.active,f.department,f.designation,printf('FAC-%04d',n.id) AS facultyId FROM faculty f JOIN faculty_numbers n ON n.email=f.email ORDER BY f.name,n.id",
           ).all()
         ).results
       : [];
@@ -234,10 +242,9 @@ export async function visitsRequest(ctx, admin, keys, sandbox = false) {
       ? (await DB.prepare("SELECT id,company,created_at FROM registrations ORDER BY created_at DESC").all())
           .results
       : [];
-    const links = admin
-      ? (await DB.prepare("SELECT visit,registration FROM visit_links").all()).results
-      : [];
+    const links = admin ? (await DB.prepare("SELECT visit,registration FROM visit_links").all()).results : [];
     return reply(200, {
+      ...(admin ? await requestList(DB) : {}),
       changes,
       registrations,
       links,
@@ -248,7 +255,9 @@ export async function visitsRequest(ctx, admin, keys, sandbox = false) {
       sites,
       faculty,
     });
-  } catch {
+  } catch (error) {
+    if (String(error).includes("Review faculty request first"))
+      return reply(409, { error: "Review the existing access request before adding this address." });
     return reply(503, { error: "Visit records unavailable. Please retry." });
   }
 }
