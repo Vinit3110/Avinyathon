@@ -28,7 +28,7 @@ async function parseFile(file: File) {
     const get = (key: string) => String(r[keys.indexOf(key)] ?? "").trim();
     const email = get("email").toLowerCase(),
       name = get("name");
-    if (!name || !/^\S+@\S+\.\S+$/.test(email) || seen.has(email))
+    if (!name || !/^\S+@kbtcoe\.org$/.test(email) || seen.has(email))
       throw Error("Check the name, email or duplicate address in row " + (i + 2) + ".");
     seen.add(email);
     return { name, email, department: get("department"), designation: get("designation") };
@@ -51,7 +51,7 @@ export default function Directory({ busy, save, members }: Props) {
             <option value="">New faculty member</option>
             {members.map((m) => (
               <option key={m.email} value={m.email}>
-                {m.name} · {m.email}
+                {m.facultyId} {m.name} · {m.email}
               </option>
             ))}
           </select>
@@ -79,7 +79,7 @@ export default function Directory({ busy, save, members }: Props) {
             <input name="name" required maxLength={160} defaultValue={current?.name} />
           </label>
           <label>
-            Google account email
+            Workspace email (@kbtcoe.org)
             <input type="email" name="email" required readOnly={!!current} defaultValue={current?.email} />
           </label>
           <label>
@@ -98,7 +98,7 @@ export default function Directory({ busy, save, members }: Props) {
       <details className="vCard">
         <summary>Import Excel or CSV</summary>
         <p>
-          Use Name and Email, with optional Department and Designation. Up to 100 rows. New members gain
+          Use @kbtcoe.org addresses with Name and Email, with optional Department and Designation. Up to 100 rows. New members gain
           access immediately after you confirm. Existing access stays unchanged.
         </p>
         <a

@@ -258,3 +258,16 @@
 .visits .vList form label {
   grid-template-columns: minmax(0, 1fr);
 }
+
+.visits .vTabs { flex-wrap: wrap; }
+.visits .vTabs button { flex: 1 1 120px; padding: 8px; }
+.visits .accessCard { max-width: 660px; margin: 24px auto; }
+.visits .accessTitle { display:flex; gap:10px; align-items:center; color:var(--accent); }
+.visits .accessCard p, .visits .accessReview p { margin: 8px 0; }
+.visits .accessNote { margin:16px 0; border-radius:12px; padding:16px; background:var(--wash); }
+.visits .accessReview .vBar { margin: 4px 0; }
+.visits .accessReview .vAction { width:auto; padding: 0 18px; }
+.visits .accessReview summary { cursor:pointer; color:var(--accent); padding:12px 0; }
+.visits .requestState { display:inline-block; padding:4px 10px; font-size:13px; font-weight:650; border-radius:20px; color:var(--accent); background:var(--wash); }
+.visits .accessReview button.rejectRequest { color: #bf2846; }
+.visits .accessReview [role=alert] { color:var(--ink); font-weight:650; }

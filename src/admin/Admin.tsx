@@ -865,6 +865,7 @@ export default function Admin({ session }: { session?: Session }) {
       )}
       {selected && (
         <ReviewPanel
+          mailToken={import.meta.env.MODE === "staging" && rights?.admin ? session?.token : undefined}
           readOnly={live && !(selection.tab === "Payment" ? canVerify : canReview)}
           history={
             rights

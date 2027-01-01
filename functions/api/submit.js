@@ -1,5 +1,6 @@
 import { feeINR, intakeOpen, problemStatementSchema } from "../../src/lib/submission";
 import { z } from "zod";
+import { scheduleMail } from "../../server/mail.js";
 import { admit, verifyChallenge } from "../../server/intake";
 
 export function onRequestGet({env}) {
@@ -29,7 +30,8 @@ async function extension(file, max) {
 
 export const onRequestPost = context => submitRegistration(context, Date.now());
 
-export async function submitRegistration({request, env}, now) {
+export async function submitRegistration(context, now) {
+  const {request, env} = context;
   if (!intakeOpen(now))
     return fail("Industry submissions are closed.",403);
   if (request.headers.get("origin") !== new URL(request.url).origin)
@@ -94,11 +96,11 @@ export async function submitRegistration({request, env}, now) {
       const result = await env.DB.prepare(
         "INSERT INTO registrations (id,company,email,utr,details,files) VALUES (?,?,?,?,?,?) ON CONFLICT DO NOTHING"
       ).bind(id,data.companyName,data.email,data.transactionId,JSON.stringify(data),JSON.stringify(files)).run();
-      if (result.meta.changes === 1) return accepted(id);
+      if (result.meta.changes === 1) { scheduleMail(context,id); return accepted(id); }
     } catch {
       // An interrupted database response may still have committed the row.
       const row = await env.DB.prepare("SELECT files FROM registrations WHERE id=?").bind(id).first();
-      if (row?.files === JSON.stringify(files)) return accepted(id);
+      if (row?.files === JSON.stringify(files)) { scheduleMail(context,id); return accepted(id); }
       await Promise.allSettled(saved.map(key => env.FILES.delete(key)));
       return fail("Unable to confirm storage. Retry here or contact the organizers. Do not pay again.",503);
     }
