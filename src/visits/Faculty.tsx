@@ -310,11 +310,11 @@ export default function Faculty() {
       }}
     />
   ) : (
-    <div className="adminAccess">
+    <div className="adminAccess facultyLogin">
       <section>
         <img src={logo} alt="Avinyathon 2027" />
         <h1>Faculty portal</h1>
-        <p>Use your @kbtcoe.org Google Workspace account to request access or log industry visits.</p>
+        <p>College Workspace account</p>
         <Login signIn={setToken} />
         <a href="/">Public website</a>
       </section>
