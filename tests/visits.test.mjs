@@ -8,7 +8,7 @@ import { visitsRequest } from "../server/visits.js";
 test("faculty access, private history, contact validation, repeat sites and deactivation", async () => {
   const db = new DatabaseSync(":memory:");
   db.exec(readFileSync(new URL("../visits.sql", import.meta.url), "utf8"));
-  for (const file of ["schema.sql", "visits-v2.sql"])
+  for (const file of ["schema.sql", "visits-v2.sql", "faculty-access.sql"])
     db.exec(readFileSync(new URL("../" + file, import.meta.url), "utf8"));
   const DB = {
     prepare(sql) {
@@ -27,11 +27,11 @@ test("faculty access, private history, contact validation, repeat sites and deac
   };
   const { publicKey, privateKey } = await generateKeyPair("RS256");
   const admin = "organizer@gmail.com",
-    a = "one@college.example",
-    b = "two@gmail.com",
+    a = "one@kbtcoe.org",
+    b = "two@kbtcoe.org",
     client = "test.apps.googleusercontent.com";
   async function call(email, body, isAdmin = false, sub = email, role = "Administrator") {
-    const credential = await new SignJWT({ email, email_verified: true, sub, hd: "college.example" })
+    const credential = await new SignJWT({ email, email_verified: true, sub, hd: "kbtcoe.org" })
       .setIssuedAt()
       .setExpirationTime("10m")
       .setIssuer("accounts.google.com")
@@ -55,7 +55,7 @@ test("faculty access, private history, contact validation, repeat sites and deac
       true,
     );
   }
-  assert.equal((await call(a)).status, 403);
+  assert.equal((await (await call(a)).json()).access.state, "New");
   for (const role of ["Finance", "Reviewer", "Viewer"]) {
     assert.equal((await call(admin, undefined, true, admin, role)).status, 403);
     assert.equal(
@@ -134,7 +134,7 @@ test("faculty access, private history, contact validation, repeat sites and deac
     (
       await call(
         admin,
-        { action: "import", members: [member, { ...member, email: "new@gmail.com" }] },
+        { action: "import", members: [member, { ...member, email: "new@kbtcoe.org" }] },
         true,
       )
     ).status,

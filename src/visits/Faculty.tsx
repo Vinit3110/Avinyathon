@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Apply } from "./Requests";
 import { Plus, History as Clock, LogOut, CheckCircle2 } from "lucide-react";
 import { Login } from "../admin/Access";
 import logo from "@/assets/avinyathon-2027.svg";
@@ -206,6 +207,16 @@ function Portal({ token, logout }: { token: string; logout: () => void }) {
             <p role="status">{error || "Loading visits…"}</p>
             {error && <button onClick={retry}>Retry</button>}
           </div>
+        ) : data.access ? (
+          <Apply
+            key={data.access.revision}
+            access={data.access}
+            email={data.email}
+            save={save}
+            retry={retry}
+            busy={busy}
+            error={error}
+          />
         ) : (
           <>
             <div className="vTabs">
@@ -299,11 +310,11 @@ export default function Faculty() {
       }}
     />
   ) : (
-    <div className="adminAccess">
+    <div className="adminAccess facultyLogin">
       <section>
         <img src={logo} alt="Avinyathon 2027" />
         <h1>Faculty portal</h1>
-        <p>Sign in with your approved Google account to log industry visits and view your history.</p>
+        <p>College Workspace account</p>
         <Login signIn={setToken} />
         <a href="/">Public website</a>
       </section>
