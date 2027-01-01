@@ -13,7 +13,23 @@ export type Visit = Site & {
   revision: number;
   date: string;
 };
+export type Application = {
+  state: "New" | "Pending" | "Changes requested" | "Rejected" | "Approved";
+  revision: number;
+  name: string;
+  department: string;
+  designation: string;
+  phone: string;
+  note: string;
+  updated: string;
+};
+export type Review = Application & { email: string };
+export type AccessEvent = Pick<Review, "email" | "state" | "revision" | "note" | "updated"> & {
+  id: number;
+  actor: string;
+};
 export type Member = {
+  facultyId?: string;
   department: string;
   designation: string;
   name: string;
@@ -21,6 +37,9 @@ export type Member = {
   active: number;
 };
 export type Data = {
+  access?: Application;
+  requests?: Review[];
+  events?: AccessEvent[];
   email: string;
   name: string;
   expires: number;
@@ -52,9 +71,10 @@ export function useVisits(token: string, admin: boolean) {
         if (!res.ok) {
           if (res.status === 403 || res.status === 401) set(undefined);
           throw Error(
-            res.status === 403
-              ? "This account is not on the active access list. Contact the committee."
-              : "Could not load visits. Please retry or sign in again.",
+            (await res.json()).error ||
+              (res.status === 403
+                ? "This account is not on the active access list. Contact the committee."
+                : "Could not load visits. Please retry or sign in again."),
           );
         }
         const d = await res.json();

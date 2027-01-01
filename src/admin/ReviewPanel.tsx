@@ -1,3 +1,4 @@
+import { MailStatus } from "./MailStatus";
 import { useEffect, useRef, useState } from "react";
 import { PrivateDocument, type LoadDocument } from "./PrivateDocument";
 import { Download, FileText, X } from "lucide-react";
@@ -41,6 +42,7 @@ function Document({ r, p }: { r: Registration; p?: Problem }) {
 }
 
 type Props = {
+  mailToken?: string;
   loadDocument?: LoadDocument;
   readOnly: boolean;
   history?: import("./model").Entry[];
@@ -50,7 +52,7 @@ type Props = {
   select: (tab: string) => void;
   save: (decision: Decision) => void | Promise<void>;
 };
-export function ReviewPanel({ history, loadDocument, readOnly, r, tab, close, select, save }: Props) {
+export function ReviewPanel({ mailToken, history, loadDocument, readOnly, r, tab, close, select, save }: Props) {
   const [saving, setSaving] = useState(false);
   const live = !!loadDocument;
   const dialog = useRef<HTMLDialogElement>(null);
@@ -147,6 +149,7 @@ export function ReviewPanel({ history, loadDocument, readOnly, r, tab, close, se
               {p.title}
             </button>
           ))}
+          {mailToken && <MailStatus key={r.id} token={mailToken} id={r.id}/>}
           {(!live || r.utr) && (
             <button className="primary" onClick={() => select("Payment")}>
               {readOnly ? "View payment" : "Review payment"}
